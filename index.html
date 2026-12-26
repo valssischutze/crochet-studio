@@ -192,7 +192,11 @@ input[type="color"] {
 }
 .grid-info p { margin: 0; color: #8d8278; font-size: 12px; }
 
-.grid-scroll { overflow: auto; padding: 5px 3px 12px; }
+.grid-scroll {
+  overflow: auto;
+  padding: 5px 3px 12px;
+  -webkit-overflow-scrolling: touch;
+}
 
 #chart {
   display: grid;
@@ -368,8 +372,31 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   main { padding: 12px; }
 
   .editor-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     gap: 20px;
+  }
+
+  /* 編集エリア全体を中央に配置 */
+  .editor-layout > div {
+    width: 100%;
+    max-width: 520px;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  #rectPanel,
+  #circlePanel {
+    width: 100%;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* 見出しも中央に配置 */
+  .editor-layout > div > h3 {
+    text-align: center;
   }
 
   .panel { padding: 13px; }
@@ -378,6 +405,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   .toolbar {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
+    width: 100%;
     max-width: 300px;
     margin-left: auto;
     margin-right: auto;
