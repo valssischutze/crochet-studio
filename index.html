@@ -154,6 +154,15 @@ button:disabled {
   border-color: #a88f7b;
 }
 
+.tool-divider {
+  grid-column: 1 / -1;
+  border-top: 1px solid #e9e2da;
+  margin: 3px 0;
+  padding-top: 9px;
+  color: #91867c;
+  font-size: 11px;
+}
+
 .color-row {
   display: flex;
   align-items: center;
@@ -228,6 +237,7 @@ input[type="color"] {
   font-size: 19px;
   font-weight: 600;
   touch-action: manipulation;
+  min-width: 0;
 }
 
 .cell.selected {
@@ -237,6 +247,11 @@ input[type="color"] {
 
 .cell.empty {
   background: #faf9f7;
+}
+
+.cell.special {
+  background: #f8f2eb;
+  font-size: 17px;
 }
 
 .editor-buttons {
@@ -342,7 +357,7 @@ footer {
     <div class="editor-layout">
 
       <div>
-        <h3>① 編み目を選択</h3>
+        <h3>① 編み目・記号を選択</h3>
 
         <div class="toolbar" id="stitchToolbar">
 
@@ -376,6 +391,28 @@ footer {
             <small>長々編み</small>
           </button>
 
+          <div class="tool-divider">② 増減目・特殊記号</div>
+
+          <button class="stitch" data-stitch="inc">
+            <span class="symbol">××</span>
+            <small>増し目</small>
+          </button>
+
+          <button class="stitch" data-stitch="dec">
+            <span class="symbol">×∧</span>
+            <small>減らし目</small>
+          </button>
+
+          <button class="stitch" data-stitch="magic">
+            <span class="symbol">◎</span>
+            <small>わ</small>
+          </button>
+
+          <button class="stitch" data-stitch="turn">
+            <span class="symbol">↟</span>
+            <small>立ち上がりの鎖</small>
+          </button>
+
         </div>
 
         <div class="color-row">
@@ -394,15 +431,19 @@ footer {
             消しゴム
           </button>
         </div>
+
+        <div class="status" style="margin-top:14px">
+          記号を選んでから、編み図のマス目をタップしてください。
+        </div>
       </div>
 
       <div>
         <div class="grid-info">
           <div>
-            <h3>② 編み図を作成</h3>
-            <p>マス目をタップして編み目を配置します。</p>
+            <h3>③ 編み図を作成</h3>
+            <p>マス目をタップして記号を配置します。</p>
           </div>
-          <p id="countInfo">0目 / 8段</p>
+          <p id="countInfo">0配置 / 8段</p>
         </div>
 
         <div class="grid-scroll">
@@ -417,7 +458,7 @@ footer {
 
         <div class="status">
           編み図は下の段から上の段へ表示しています。
-          左から右へ目を配置できます。
+          左から右へ記号を配置できます。
         </div>
       </div>
 
@@ -425,7 +466,8 @@ footer {
   </section>
 
   <section class="panel">
-    <h2>編み目の凡例</h2>
+    <h2>編み目・記号の凡例</h2>
+
     <div class="legend">
       <span>○ 鎖編み</span>
       <span>● 引き抜き編み</span>
@@ -433,9 +475,15 @@ footer {
       <span>T 中長編み</span>
       <span>† 長編み</span>
       <span>‡ 長々編み</span>
+      <span>×× 増し目</span>
+      <span>×∧ 減らし目</span>
+      <span>◎ わ（輪の作り目）</span>
+      <span>↟ 立ち上がりの鎖</span>
     </div>
+
     <p style="font-size:11px;color:#92867b;margin-top:12px">
-      ※ 現在の記号は編集用の簡易表示です。
+      ※ 記号は現段階では編集用の簡易表示です。
+      増し目・減らし目は1マスにまとめて表示します。
       今後、一般的な編み図記号に合わせて精密化します。
     </p>
   </section>
@@ -460,7 +508,12 @@ footer {
     sc:    { symbol: "×", name: "細編み" },
     hdc:   { symbol: "T", name: "中長編み" },
     dc:    { symbol: "†", name: "長編み" },
-    tr:    { symbol: "‡", name: "長々編み" }
+    tr:    { symbol: "‡", name: "長々編み" },
+
+    inc:   { symbol: "××", name: "増し目" },
+    dec:   { symbol: "×∧", name: "減らし目" },
+    magic: { symbol: "◎", name: "わ（輪の作り目）" },
+    turn:  { symbol: "↟", name: "立ち上がりの鎖" }
   };
 
   let rows = [];
@@ -503,7 +556,7 @@ footer {
     });
 
     countInfo.textContent =
-      total + "目 / " + rows.length + "段";
+      total + "配置 / " + rows.length + "段";
 
     // 下の段から上の段へ表示
     for (let r = rows.length - 1; r >= 0; r--) {
@@ -523,10 +576,17 @@ footer {
         button.dataset.row = r;
         button.dataset.col = c;
 
-        if (cell.stitch) {
+        if (cell.stitch && STITCHES[cell.stitch]) {
           button.textContent = STITCHES[cell.stitch].symbol;
           button.style.color = cell.color || "#39342f";
           button.title = STITCHES[cell.stitch].name;
+
+          if (
+            ["inc", "dec", "magic", "turn"].includes(cell.stitch)
+          ) {
+            button.classList.add("special");
+          }
+
         } else {
           button.classList.add("empty");
           button.textContent = "";
@@ -553,6 +613,8 @@ footer {
   }
 
   function selectStitch(type) {
+    if (!STITCHES[type]) return;
+
     selectedStitch = type;
     eraserMode = false;
 
@@ -766,13 +828,17 @@ footer {
           row.every(cell =>
             cell &&
             typeof cell === "object" &&
-            (cell.stitch === null ||
+            (
+              cell.stitch === null ||
               Object.prototype.hasOwnProperty.call(
                 STITCHES,
                 cell.stitch
-              )) &&
-            (cell.color === null ||
-              /^#[0-9a-f]{6}$/i.test(cell.color))
+              )
+            ) &&
+            (
+              cell.color === null ||
+              /^#[0-9a-f]{6}$/i.test(cell.color)
+            )
           )
         )
       ) {
