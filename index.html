@@ -86,27 +86,42 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 }
 .mode-switch button { padding: 13px 8px; }
 
+/* 編み目ボタン：両モード共通で3列 */
 .toolbar {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  gap: 6px;
+  width: 100%;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .stitch {
+  width: 100%;
   min-width: 0;
-  min-height: 75px;
+  min-height: 65px;
   background: #f6f2ed;
   color: #493e35;
   border: 1px solid #e8dfd5;
-  padding: 8px 3px;
+  padding: 7px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
+  border-radius: 8px;
 }
-.stitch .symbol { font-size: 23px; font-weight: 600; line-height: 1.2; }
-.stitch small { font-size: 10px; }
+.stitch .symbol {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.stitch small {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .stitch.active {
   background: #e9ded3;
   border-color: #a88f7b;
@@ -359,11 +374,11 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
   .panel { padding: 13px; }
 
-  /* 編み目ボタン：3列にして横幅を縮小 */
+  /* 両モード共通：編み目ボタンは3列 */
   .toolbar {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
-    max-width: 360px;
+    max-width: 300px;
     margin-left: auto;
     margin-right: auto;
   }
@@ -394,7 +409,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     margin-top: 3px;
   }
 
-  /* モード切り替え */
   .mode-switch {
     gap: 8px;
   }
@@ -405,7 +419,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     font-size: 13px;
   }
 
-  /* 保存・読み込み・出力ボタン */
   .top-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -423,7 +436,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     grid-column: 1 / -1;
   }
 
-  /* 段追加・削除など */
   .editor-buttons {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -437,7 +449,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     font-size: 12px;
   }
 
-  /* 色変更・消しゴム */
   #applyColorBtn,
   #eraseBtn {
     width: 100%;
@@ -459,7 +470,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     height: 40px;
   }
 
-  /* 増し目・減らし目の編み方選択 */
   .stitch-type-setting {
     padding: 12px;
   }
@@ -477,7 +487,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     font-size: 11px;
   }
 
-  /* 円形モードの目数入力 */
   .circle-settings {
     display: grid;
     grid-template-columns: 1fr;
@@ -772,7 +781,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       baseStitch: cell.baseStitch || null
     };
 
-    // 旧データの引き抜き編み単独配置に対応
     if (normalized.stitch === "slip") {
       normalized.stitch = null;
       normalized.slip = true;
@@ -780,7 +788,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       normalized.color = null;
     }
 
-    // 旧データの増し目・減らし目は細編みとして扱う
     if (
       (normalized.stitch === "inc" || normalized.stitch === "dec") &&
       !normalized.baseStitch
