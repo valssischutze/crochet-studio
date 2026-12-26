@@ -348,11 +348,166 @@ input[type="color"] {
 
 footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
+/* スマートフォン向け調整 */
 @media (max-width: 650px) {
   main { padding: 12px; }
-  .editor-layout { grid-template-columns: 1fr; }
-  .toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .editor-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
   .panel { padding: 13px; }
+
+  /* 編み目ボタンを2列にして見やすく */
+  .toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stitch {
+    min-height: 84px;
+    padding: 12px 8px;
+    gap: 7px;
+    border-radius: 11px;
+  }
+
+  .stitch .symbol {
+    font-size: 29px;
+    line-height: 1.2;
+  }
+
+  .stitch small {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .tool-divider {
+    font-size: 13px;
+    padding-top: 12px;
+    margin-top: 5px;
+  }
+
+  /* モード切り替え */
+  .mode-switch {
+    gap: 10px;
+  }
+
+  .mode-switch button {
+    min-height: 52px;
+    padding: 12px 6px;
+    font-size: 14px;
+  }
+
+  /* 保存・読み込み・出力ボタン */
+  .top-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .top-actions button {
+    min-width: 0;
+    min-height: 50px;
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+
+  #saveBtn {
+    grid-column: 1 / -1;
+  }
+
+  /* 段追加・削除など */
+  .editor-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .editor-buttons button {
+    min-width: 0;
+    min-height: 50px;
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+
+  /* 色変更・消しゴム */
+  #applyColorBtn,
+  #eraseBtn {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 8px;
+    font-size: 14px;
+  }
+
+  .color-row {
+    gap: 10px;
+  }
+
+  .color-row label {
+    font-size: 14px;
+  }
+
+  input[type="color"] {
+    width: 54px;
+    height: 46px;
+  }
+
+  /* 増し目・減らし目の編み方選択 */
+  .stitch-type-setting {
+    padding: 14px;
+  }
+
+  .stitch-type-setting label {
+    font-size: 13px;
+  }
+
+  .stitch-type-setting select {
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  .stitch-type-setting p {
+    font-size: 12px;
+  }
+
+  /* 円形モードの目数入力 */
+  .circle-settings {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .circle-settings .field {
+    min-width: 0;
+  }
+
+  .circle-settings input {
+    min-height: 48px;
+  }
+
+  .circle-settings button {
+    width: 100%;
+    min-height: 50px;
+  }
+
+  .grid-info p {
+    font-size: 13px;
+  }
+
+  .status {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .legend {
+    font-size: 13px;
+    gap: 9px;
+  }
+
+  .legend span {
+    padding: 9px;
+  }
 }
 </style>
 </head>
