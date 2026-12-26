@@ -708,7 +708,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
               <h3>② 長方形の編み図</h3>
               <p>マス目をタップして記号を配置します。</p>
             </div>
-            <p id="countInfo">0配置 / 8段</p>
+            <p id="countInfo">0配置 / 10目 / 8段</p>
           </div>
 
           <div class="view-controls" data-zoom-controls="rect">
@@ -726,6 +726,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
           </div>
 
           <div class="editor-buttons">
+            <button id="addColBtn">＋ 1目</button>
             <button id="addRowBtn">＋ 段を追加</button>
             <button class="secondary" id="removeRowBtn">－ 最上段を削除</button>
             <button class="secondary" id="clearRectBtn">全消去</button>
@@ -814,7 +815,8 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 (() => {
   "use strict";
 
-  const COLS = 10;
+  const INITIAL_COLS = 10;
+  const MAX_COLS = 100;
   const MAX_ROWS = 100;
   const MAX_ROUNDS = 20;
   const MAX_ROUND_STITCHES = 120;
@@ -832,6 +834,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     turn:  { symbol: "↟", name: "立ち上がりの鎖" }
   };
 
+  let columns = INITIAL_COLS;
   let rows = [];
   let circleRounds = [];
   let mode = "rect";
@@ -866,7 +869,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   }
 
   function createRow() {
-    return Array.from({ length: COLS }, createCell);
+    return Array.from({ length: columns }, createCell);
   }
 
   function createRound(count) {
@@ -1013,10 +1016,12 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
     if (!stage || !content) return;
 
+    if (isRect) content.style.width = "max-content";
+
     const baseWidth = content.offsetWidth;
     const baseHeight = content.offsetHeight;
 
-    content.style.width = baseWidth + "px";
+    if (!isRect) content.style.width = baseWidth + "px";
 
     stage.style.width = (baseWidth * zoom) + "px";
     stage.style.height = (baseHeight * zoom) + "px";
@@ -1161,6 +1166,9 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
   function renderRectangle() {
     chart.innerHTML = "";
+    chart.style.width = "max-content";
+    chart.style.gridTemplateColumns =
+      "35px repeat(" + columns + ", 35px)";
 
     let total = 0;
 
@@ -1170,7 +1178,8 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       });
     });
 
-    countInfo.textContent = total + "配置 / " + rows.length + "段";
+    countInfo.textContent =
+      total + "配置 / " + columns + "目 / " + rows.length + "段";
 
     for (let r = rows.length - 1; r >= 0; r--) {
       const number = document.createElement("div");
@@ -1178,7 +1187,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       number.textContent = r + 1;
       chart.appendChild(number);
 
-      for (let c = 0; c < COLS; c++) {
+      for (let c = 0; c < columns; c++) {
         const cell = rows[r][c];
         const button = document.createElement("button");
 
@@ -1214,6 +1223,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
     document.getElementById("removeRowBtn").disabled = rows.length <= 1;
     document.getElementById("addRowBtn").disabled = rows.length >= MAX_ROWS;
+    document.getElementById("addColBtn").disabled = columns >= MAX_COLS;
   }
 
   chart.addEventListener("click", event => {
@@ -1227,6 +1237,20 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     editCell(rows[row][col]);
     render();
   });
+
+  document.getElementById("addColBtn")
+    .addEventListener("click", () => {
+      if (columns >= MAX_COLS) {
+        showStatus("長方形の編み図は最大100目まで追加できます。");
+        return;
+      }
+
+      rows.forEach(row => row.push(createCell()));
+      columns++;
+      selectedCell = null;
+      render();
+      showStatus("各段の右側に1目追加しました。現在" + columns + "目です。");
+    });
 
   document.getElementById("addRowBtn")
     .addEventListener("click", () => {
@@ -1538,7 +1562,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     return {
       name: projectName.value.trim() || "新しい作品",
       mode: mode,
-      columns: COLS,
+      columns: columns,
       rows: rows,
       circleRounds: circleRounds,
       updatedAt: new Date().toISOString()
@@ -1582,13 +1606,13 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       );
   }
 
-  function validRows(data) {
+  function validRows(data, expectedColumns) {
     return Array.isArray(data) &&
       data.length >= 1 &&
       data.length <= MAX_ROWS &&
       data.every(row =>
         Array.isArray(row) &&
-        row.length === COLS &&
+        row.length === expectedColumns &&
         row.every(validCell)
       );
   }
@@ -1654,19 +1678,26 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
           ? project.circleRounds
           : [];
 
+      const loadedColumns =
+        project && Number.isInteger(project.columns)
+          ? project.columns
+          : projectRows && projectRows[0]
+            ? projectRows[0].length
+            : INITIAL_COLS;
+
       if (
         !project ||
-        !validRows(projectRows) ||
-        !validCircleRounds(projectCircleRounds) ||
-        (
-          project.columns !== undefined &&
-          project.columns !== COLS
-        )
+        !Number.isInteger(loadedColumns) ||
+        loadedColumns < 1 ||
+        loadedColumns > MAX_COLS ||
+        !validRows(projectRows, loadedColumns) ||
+        !validCircleRounds(projectCircleRounds)
       ) {
         showStatus("作品データの形式が正しくありません。");
         return;
       }
 
+      columns = loadedColumns;
       rows = projectRows.map(row => row.map(normalizeCell));
       circleRounds = projectCircleRounds.map(round => round.map(normalizeCell));
 
