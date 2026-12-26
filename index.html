@@ -8,9 +8,7 @@
 <title>Crochet Studio</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -24,23 +22,10 @@ header {
   padding: 18px 20px;
   border-bottom: 1px solid #e9e2da;
 }
+header h1 { margin: 0; font-size: 23px; }
+header p { margin: 5px 0 0; color: #91867c; font-size: 12px; }
 
-header h1 {
-  margin: 0;
-  font-size: 23px;
-}
-
-header p {
-  margin: 5px 0 0;
-  color: #91867c;
-  font-size: 12px;
-}
-
-main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 18px;
-}
+main { max-width: 1100px; margin: auto; padding: 18px; }
 
 .panel {
   background: #fff;
@@ -50,22 +35,12 @@ main {
   margin-bottom: 15px;
 }
 
-h2 {
-  font-size: 18px;
-  margin: 0 0 14px;
-}
+h2 { font-size: 18px; margin: 0 0 14px; }
+h3 { font-size: 14px; margin: 0 0 10px; }
 
-h3 {
-  font-size: 14px;
-  margin: 0 0 10px;
-}
+input, button { font: inherit; }
 
-input, button {
-  font: inherit;
-}
-
-input[type="text"],
-input[type="number"] {
+input[type="text"], input[type="number"] {
   width: 100%;
   padding: 12px;
   border: 1px solid #ddd3c9;
@@ -82,42 +57,23 @@ button {
   color: white;
   cursor: pointer;
 }
-
-button:active {
-  opacity: .75;
-}
-
-button.secondary {
-  background: #eee7df;
-  color: #574b40;
-}
-
-button.danger {
-  background: #f5e7e5;
-  color: #985d56;
-}
-
+button:active { opacity: .75; }
+button.secondary { background: #eee7df; color: #574b40; }
+button.danger { background: #f5e7e5; color: #985d56; }
 button.active {
   background: #75604e;
   outline: 2px solid #d5c1af;
   outline-offset: 2px;
 }
+button:disabled { opacity: .4; cursor: not-allowed; }
 
-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
-.top-actions,
-.editor-buttons {
+.top-actions, .editor-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
-
-.top-actions button,
-.editor-buttons button {
+.top-actions button, .editor-buttons button {
   flex: 1;
   min-width: 100px;
 }
@@ -128,10 +84,7 @@ button:disabled {
   gap: 8px;
   margin-bottom: 15px;
 }
-
-.mode-switch button {
-  padding: 13px 8px;
-}
+.mode-switch button { padding: 13px 8px; }
 
 .toolbar {
   display: grid;
@@ -152,17 +105,8 @@ button:disabled {
   justify-content: center;
   gap: 5px;
 }
-
-.stitch .symbol {
-  font-size: 23px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.stitch small {
-  font-size: 10px;
-}
-
+.stitch .symbol { font-size: 23px; font-weight: 600; line-height: 1.2; }
+.stitch small { font-size: 10px; }
 .stitch.active {
   background: #e9ded3;
   border-color: #a88f7b;
@@ -210,17 +154,9 @@ input[type="color"] {
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
+.grid-info p { margin: 0; color: #8d8278; font-size: 12px; }
 
-.grid-info p {
-  margin: 0;
-  color: #8d8278;
-  font-size: 12px;
-}
-
-.grid-scroll {
-  overflow: auto;
-  padding: 5px 3px 12px;
-}
+.grid-scroll { overflow: auto; padding: 5px 3px 12px; }
 
 #chart {
   display: grid;
@@ -229,14 +165,12 @@ input[type="color"] {
   gap: 2px;
 }
 
-.row-number,
-.cell {
+.row-number, .cell {
   min-height: 43px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
 .row-number {
   color: #92867b;
   font-size: 11px;
@@ -253,31 +187,28 @@ input[type="color"] {
   font-weight: 600;
   touch-action: manipulation;
   min-width: 0;
+  position: relative;
+}
+.cell.selected { outline: 2px solid #a88f7b; outline-offset: -2px; }
+.cell.empty { background: #faf9f7; }
+.cell.special { background: #f8f2eb; font-size: 16px; }
+
+.cell-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+}
+.slip-overlay {
+  font-size: .72em;
+  font-weight: 700;
+  margin-left: -2px;
+  transform: translateY(-5px);
 }
 
-.cell.selected {
-  outline: 2px solid #a88f7b;
-  outline-offset: -2px;
-}
-
-.cell.empty {
-  background: #faf9f7;
-}
-
-.cell.special {
-  background: #f8f2eb;
-  font-size: 16px;
-}
-
-/* 円形編み図 */
-
-#circlePanel {
-  display: none;
-}
-
-#circlePanel.visible {
-  display: block;
-}
+#circlePanel { display: none; }
+#circlePanel.visible { display: block; }
 
 .circle-settings {
   display: flex;
@@ -286,12 +217,7 @@ input[type="color"] {
   gap: 10px;
   margin-bottom: 14px;
 }
-
-.circle-settings .field {
-  flex: 1;
-  min-width: 100px;
-}
-
+.circle-settings .field { flex: 1; min-width: 100px; }
 .circle-settings label {
   display: block;
   font-size: 12px;
@@ -307,10 +233,7 @@ input[type="color"] {
   -webkit-overflow-scrolling: touch;
 }
 
-#circleBoard {
-  position: relative;
-  margin: 0 auto;
-}
+#circleBoard { position: relative; margin: 0 auto; }
 
 .circle-guide {
   position: absolute;
@@ -339,16 +262,9 @@ input[type="color"] {
   z-index: 2;
   touch-action: manipulation;
 }
-
-.circle-stitch.special {
-  background: #f8f2eb;
-  font-size: 13px;
-}
-
-.circle-stitch.selected {
-  outline: 2px solid #a88f7b;
-  outline-offset: 2px;
-}
+.circle-stitch.special { background: #f8f2eb; font-size: 13px; }
+.circle-stitch.selected { outline: 2px solid #a88f7b; outline-offset: 2px; }
+.circle-stitch .slip-overlay { font-size: 9px; margin-left: -3px; }
 
 .circle-center {
   position: absolute;
@@ -365,11 +281,7 @@ input[type="color"] {
   transform: translate(-50%, -50%);
   z-index: 3;
 }
-
-.circle-center.selected {
-  outline: 2px solid #75604e;
-  outline-offset: 3px;
-}
+.circle-center.selected { outline: 2px solid #75604e; outline-offset: 3px; }
 
 .circle-label {
   position: absolute;
@@ -379,7 +291,6 @@ input[type="color"] {
   transform: translate(-50%, -50%);
   z-index: 1;
 }
-
 .circle-empty {
   text-align: center;
   color: #91867c;
@@ -387,13 +298,7 @@ input[type="color"] {
   padding: 35px 10px;
 }
 
-.round-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 12px;
-}
-
+.round-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .round-chip {
   background: #f1ebe4;
   color: #574b40;
@@ -401,11 +306,7 @@ input[type="color"] {
   border-radius: 20px;
   font-size: 11px;
 }
-
-.round-chip.active {
-  background: #a88f7b;
-  color: white;
-}
+.round-chip.active { background: #a88f7b; color: white; }
 
 .status {
   margin-top: 12px;
@@ -423,63 +324,31 @@ input[type="color"] {
   font-size: 12px;
   color: #766b61;
 }
+.legend span { padding: 7px; background: #f7f4f0; border-radius: 6px; }
 
-.legend span {
-  padding: 7px;
-  background: #f7f4f0;
-  border-radius: 6px;
-}
-
-.hidden {
-  display: none !important;
-}
-
-footer {
-  text-align: center;
-  color: #a49a90;
-  font-size: 11px;
-  padding: 25px;
-}
+.hidden { display: none !important; }
+footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
 @media (max-width: 650px) {
-  main {
-    padding: 12px;
-  }
-
-  .editor-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .toolbar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .panel {
-    padding: 13px;
-  }
+  main { padding: 12px; }
+  .editor-layout { grid-template-columns: 1fr; }
+  .toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panel { padding: 13px; }
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <h1>🧶 Crochet Studio</h1>
   <p>My Crochet Design & 3D Preview</p>
 </header>
 
 <main>
-
   <section class="panel">
     <h2>作品設定</h2>
-
     <label for="projectName">作品名</label>
-    <input
-      type="text"
-      id="projectName"
-      value="新しい作品"
-      maxlength="60"
-    >
+    <input type="text" id="projectName" value="新しい作品" maxlength="60">
 
     <div class="top-actions">
       <button id="saveBtn">保存する</button>
@@ -487,82 +356,52 @@ footer {
       <button class="secondary" id="exportBtn">データ出力</button>
     </div>
 
-    <div class="status" id="saveStatus">
-      新しい作品を作成しました。
-    </div>
+    <div class="status" id="saveStatus">新しい作品を作成しました。</div>
   </section>
 
   <section class="panel">
     <h2>編み図エディター</h2>
 
     <div class="mode-switch">
-      <button id="rectModeBtn" class="active">
-        ▦ 長方形モード
-      </button>
-      <button id="circleModeBtn" class="secondary">
-        ◎ 円形モード
-      </button>
+      <button id="rectModeBtn" class="active">▦ 長方形モード</button>
+      <button id="circleModeBtn" class="secondary">◎ 円形モード</button>
     </div>
 
     <div class="editor-layout">
-
       <div>
         <h3>① 編み目・記号を選択</h3>
 
         <div class="toolbar" id="stitchToolbar">
-
           <button class="stitch active" data-stitch="chain">
-            <span class="symbol">○</span>
-            <small>鎖編み</small>
+            <span class="symbol">○</span><small>鎖編み</small>
           </button>
-
           <button class="stitch" data-stitch="slip">
-            <span class="symbol">●</span>
-            <small>引き抜き</small>
+            <span class="symbol">●</span><small>引き抜き</small>
           </button>
-
           <button class="stitch" data-stitch="sc">
-            <span class="symbol">×</span>
-            <small>細編み</small>
+            <span class="symbol">×</span><small>細編み</small>
           </button>
-
           <button class="stitch" data-stitch="hdc">
-            <span class="symbol">T</span>
-            <small>中長編み</small>
+            <span class="symbol">T</span><small>中長編み</small>
           </button>
-
           <button class="stitch" data-stitch="dc">
-            <span class="symbol">†</span>
-            <small>長編み</small>
+            <span class="symbol">†</span><small>長編み</small>
           </button>
-
           <button class="stitch" data-stitch="tr">
-            <span class="symbol">‡</span>
-            <small>長々編み</small>
+            <span class="symbol">‡</span><small>長々編み</small>
           </button>
 
           <div class="tool-divider">② 増減目・特殊記号</div>
 
           <button class="stitch" data-stitch="inc">
-            <span class="symbol">××</span>
-            <small>増し目</small>
+            <span class="symbol">××</span><small>増し目</small>
           </button>
-
           <button class="stitch" data-stitch="dec">
-            <span class="symbol">×∧</span>
-            <small>減らし目</small>
+            <span class="symbol">×∧</span><small>減らし目</small>
           </button>
-
-          <button class="stitch" data-stitch="magic">
-            <span class="symbol">◎</span>
-            <small>わ</small>
-          </button>
-
           <button class="stitch" data-stitch="turn">
-            <span class="symbol">↟</span>
-            <small>立ち上がりの鎖</small>
+            <span class="symbol">↟</span><small>立ち上がりの鎖</small>
           </button>
-
         </div>
 
         <div class="color-row">
@@ -571,24 +410,21 @@ footer {
         </div>
 
         <div style="margin-top:14px">
-          <button class="secondary" id="applyColorBtn">
-            選択中の編み目の色を変更
-          </button>
+          <button class="secondary" id="applyColorBtn">選択中の編み目の色を変更</button>
         </div>
 
         <div style="margin-top:14px">
-          <button class="danger" id="eraseBtn">
-            消しゴム
-          </button>
+          <button class="danger" id="eraseBtn">消しゴム</button>
         </div>
 
         <div class="status">
           記号を選んでから、編み図の位置をタップしてください。
+          引き抜き編みは、ほかの編み目に重ねて配置できます。
+          消しゴムは重ねた引き抜き編みから先に消します。
         </div>
       </div>
 
       <div>
-
         <div id="rectPanel">
           <div class="grid-info">
             <div>
@@ -598,9 +434,7 @@ footer {
             <p id="countInfo">0配置 / 8段</p>
           </div>
 
-          <div class="grid-scroll">
-            <div id="chart"></div>
-          </div>
+          <div class="grid-scroll"><div id="chart"></div></div>
 
           <div class="editor-buttons">
             <button id="addRowBtn">＋ 段を追加</button>
@@ -611,7 +445,6 @@ footer {
 
         <div id="circlePanel">
           <h3>② 円形の編み図</h3>
-
           <p style="font-size:12px;color:#766b61;line-height:1.7">
             中心の「わ」から外側へ段を追加します。
             各段の目数を設定して、円周上の位置に編み目を配置できます。
@@ -620,13 +453,7 @@ footer {
           <div class="circle-settings">
             <div class="field">
               <label for="roundCount">追加する段の目数</label>
-              <input
-                type="number"
-                id="roundCount"
-                min="1"
-                max="120"
-                value="6"
-              >
+              <input type="number" id="roundCount" min="1" max="120" value="6">
             </div>
             <button id="addRoundBtn">＋ 段を追加</button>
           </div>
@@ -646,12 +473,8 @@ footer {
           <div class="round-list" id="roundList"></div>
 
           <div class="editor-buttons">
-            <button class="secondary" id="removeRoundBtn">
-              － 最外周の段を削除
-            </button>
-            <button class="secondary" id="clearCircleBtn">
-              円形編み図を全消去
-            </button>
+            <button class="secondary" id="removeRoundBtn">－ 最外周の段を削除</button>
+            <button class="secondary" id="clearCircleBtn">円形編み図を全消去</button>
           </div>
 
           <div class="status">
@@ -660,14 +483,12 @@ footer {
             段ごとの目数は、編み図を作るときに指定できます。
           </div>
         </div>
-
       </div>
     </div>
   </section>
 
   <section class="panel">
     <h2>編み目・記号の凡例</h2>
-
     <div class="legend">
       <span>○ 鎖編み</span>
       <span>● 引き抜き編み</span>
@@ -680,19 +501,15 @@ footer {
       <span>◎ わ（輪の作り目）</span>
       <span>↟ 立ち上がりの鎖</span>
     </div>
-
     <p style="font-size:11px;color:#92867b;margin-top:12px">
       ※ 記号は現在、編集用の簡易表示です。
       増し目・減らし目は1つの位置に配置する操作記号です。
       実際の編み目の接続関係や3D表示は今後の開発で対応します。
     </p>
   </section>
-
 </main>
 
-<footer>
-  Crochet Studio
-</footer>
+<footer> Crochet Studio </footer>
 
 <script>
 (() => {
@@ -713,14 +530,12 @@ footer {
     tr:    { symbol: "‡", name: "長々編み" },
     inc:   { symbol: "××", name: "増し目" },
     dec:   { symbol: "×∧", name: "減らし目" },
-    magic: { symbol: "◎", name: "わ（輪の作り目）" },
     turn:  { symbol: "↟", name: "立ち上がりの鎖" }
   };
 
   let rows = [];
   let circleRounds = [];
   let mode = "rect";
-
   let selectedStitch = "chain";
   let selectedColor = "#a88f7b";
   let selectedCell = null;
@@ -736,7 +551,9 @@ footer {
   function createCell() {
     return {
       stitch: null,
-      color: null
+      color: null,
+      slip: false,
+      slipColor: null
     };
   }
 
@@ -746,6 +563,25 @@ footer {
 
   function createRound(count) {
     return Array.from({ length: count }, createCell);
+  }
+
+  function normalizeCell(cell) {
+    const normalized = {
+      stitch: cell.stitch || null,
+      color: cell.color || null,
+      slip: cell.slip === true,
+      slipColor: cell.slipColor || null
+    };
+
+    // 旧データの引き抜き編み単独配置にも対応
+    if (normalized.stitch === "slip") {
+      normalized.stitch = null;
+      normalized.slip = true;
+      normalized.slipColor = normalized.color;
+      normalized.color = null;
+    }
+
+    return normalized;
   }
 
   function initialize() {
@@ -767,30 +603,11 @@ footer {
     document.getElementById("rectPanel").style.display =
       rect ? "block" : "none";
 
-    document.getElementById("circlePanel").classList.toggle(
-      "visible",
-      !rect
-    );
-
-    document.getElementById("rectModeBtn").classList.toggle(
-      "active",
-      rect
-    );
-
-    document.getElementById("circleModeBtn").classList.toggle(
-      "active",
-      !rect
-    );
-
-    document.getElementById("rectModeBtn").classList.toggle(
-      "secondary",
-      !rect
-    );
-
-    document.getElementById("circleModeBtn").classList.toggle(
-      "secondary",
-      rect
-    );
+    document.getElementById("circlePanel").classList.toggle("visible", !rect);
+    document.getElementById("rectModeBtn").classList.toggle("active", rect);
+    document.getElementById("circleModeBtn").classList.toggle("active", !rect);
+    document.getElementById("rectModeBtn").classList.toggle("secondary", !rect);
+    document.getElementById("circleModeBtn").classList.toggle("secondary", rect);
 
     render();
   }
@@ -808,10 +625,7 @@ footer {
     eraserMode = false;
 
     document.querySelectorAll(".stitch").forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.stitch === type
-      );
+      button.classList.toggle("active", button.dataset.stitch === type);
     });
 
     document.getElementById("eraseBtn").classList.remove("active");
@@ -831,9 +645,7 @@ footer {
   document.getElementById("eraseBtn")
     .addEventListener("click", () => {
       eraserMode = !eraserMode;
-
-      document.getElementById("eraseBtn")
-        .classList.toggle("active", eraserMode);
+      document.getElementById("eraseBtn").classList.toggle("active", eraserMode);
 
       document.querySelectorAll(".stitch")
         .forEach(button => button.classList.remove("active"));
@@ -842,6 +654,77 @@ footer {
   function render() {
     renderRectangle();
     renderCircle();
+  }
+
+  // セル内に編み目と引き抜き編みを表示する
+  function renderCellContent(button, cell) {
+    button.innerHTML = "";
+
+    const hasMain = !!cell.stitch;
+    const hasSlip = cell.slip === true;
+
+    if (!hasMain && !hasSlip) return;
+
+    const wrapper = document.createElement("span");
+    wrapper.className = "cell-content";
+
+    if (hasMain && STITCHES[cell.stitch]) {
+      const main = document.createElement("span");
+      main.textContent = STITCHES[cell.stitch].symbol;
+      main.style.color = cell.color || "#39342f";
+      wrapper.appendChild(main);
+    }
+
+    if (hasSlip) {
+      const slip = document.createElement("span");
+      slip.className = "slip-overlay";
+      slip.textContent = "●";
+      slip.style.color = cell.slipColor || "#39342f";
+      slip.title = "引き抜き編み";
+      wrapper.appendChild(slip);
+    }
+
+    button.appendChild(wrapper);
+  }
+
+  function cellTitle(cell) {
+    const names = [];
+
+    if (cell.stitch && STITCHES[cell.stitch]) {
+      names.push(STITCHES[cell.stitch].name);
+    }
+    if (cell.slip) names.push("引き抜き編み");
+
+    return names.length ? names.join(" ＋ ") : "空欄";
+  }
+
+  // 編み目を配置・削除する共通処理
+  function editCell(cell) {
+    if (eraserMode) {
+      // 重ねた引き抜き編みを先に消す
+      if (cell.slip) {
+        cell.slip = false;
+        cell.slipColor = null;
+      } else {
+        cell.stitch = null;
+        cell.color = null;
+      }
+      return;
+    }
+
+    if (selectedStitch === "slip") {
+      // 引き抜き編みは独立して追加する
+      if (!cell.slip) {
+        cell.slip = true;
+        cell.slipColor = selectedColor;
+      }
+      return;
+    }
+
+    // すでに引き抜き編みだけがある位置に
+    // 通常の編み目を置いた場合、引き抜き編みは残す
+    cell.stitch = selectedStitch;
+    cell.color = selectedColor;
   }
 
   /* 長方形モード */
@@ -853,12 +736,11 @@ footer {
 
     rows.forEach(row => {
       row.forEach(cell => {
-        if (cell.stitch) total++;
+        if (cell.stitch || cell.slip) total++;
       });
     });
 
-    countInfo.textContent =
-      total + "配置 / " + rows.length + "段";
+    countInfo.textContent = total + "配置 / " + rows.length + "段";
 
     for (let r = rows.length - 1; r >= 0; r--) {
       const number = document.createElement("div");
@@ -875,19 +757,17 @@ footer {
         button.dataset.row = r;
         button.dataset.col = c;
 
-        if (cell.stitch && STITCHES[cell.stitch]) {
-          button.textContent = STITCHES[cell.stitch].symbol;
-          button.style.color = cell.color || "#39342f";
-          button.title = STITCHES[cell.stitch].name;
+        renderCellContent(button, cell);
 
-          if (isSpecial(cell.stitch)) {
-            button.classList.add("special");
-          }
-        } else {
-          button.classList.add("empty");
-          button.textContent = "";
-          button.title = "空欄";
+        if (cell.stitch && isSpecial(cell.stitch)) {
+          button.classList.add("special");
         }
+
+        if (!cell.stitch && !cell.slip) {
+          button.classList.add("empty");
+        }
+
+        button.title = cellTitle(cell);
 
         if (
           selectedCell &&
@@ -902,11 +782,8 @@ footer {
       }
     }
 
-    document.getElementById("removeRowBtn").disabled =
-      rows.length <= 1;
-
-    document.getElementById("addRowBtn").disabled =
-      rows.length >= MAX_ROWS;
+    document.getElementById("removeRowBtn").disabled = rows.length <= 1;
+    document.getElementById("addRowBtn").disabled = rows.length >= MAX_ROWS;
   }
 
   chart.addEventListener("click", event => {
@@ -916,20 +793,8 @@ footer {
     const row = Number(button.dataset.row);
     const col = Number(button.dataset.col);
 
-    selectedCell = {
-      mode: "rect",
-      row,
-      col
-    };
-
-    if (eraserMode) {
-      rows[row][col] = createCell();
-    } else {
-      rows[row][col] = {
-        stitch: selectedStitch,
-        color: selectedColor
-      };
-    }
+    selectedCell = { mode: "rect", row, col };
+    editCell(rows[row][col]);
 
     render();
   });
@@ -971,13 +836,12 @@ footer {
     circleBoard.innerHTML = "";
 
     const total = circleRounds.reduce((sum, round) => {
-      return sum + round.filter(cell => cell.stitch).length;
+      return sum + round.filter(cell => cell.stitch || cell.slip).length;
     }, 0);
 
     const roundCount = circleRounds.length;
 
-    document.getElementById("circleCountInfo").textContent =
-      total + "配置";
+    document.getElementById("circleCountInfo").textContent = total + "配置";
 
     document.getElementById("circleInfo").textContent =
       roundCount === 0
@@ -985,9 +849,7 @@ footer {
         : roundCount + "段 / " +
           circleRounds.map(round => round.length + "目").join(" → ");
 
-    document.getElementById("removeRoundBtn").disabled =
-      roundCount === 0;
-
+    document.getElementById("removeRoundBtn").disabled = roundCount === 0;
     document.getElementById("circleEmpty").style.display =
       roundCount === 0 ? "block" : "none";
 
@@ -1007,7 +869,6 @@ footer {
 
     const center = size / 2;
 
-    // 円周のガイド
     for (let r = 0; r < roundCount; r++) {
       const guide = document.createElement("div");
       const radius = 38 + r * 38;
@@ -1039,10 +900,7 @@ footer {
     }
 
     centerButton.addEventListener("click", () => {
-      selectedCell = {
-        mode: "circle",
-        center: true
-      };
+      selectedCell = { mode: "circle", center: true };
 
       if (eraserMode) {
         showStatus("中心の「わ」は消去できません。");
@@ -1055,42 +913,30 @@ footer {
 
     circleBoard.appendChild(centerButton);
 
-    // 各段の編み目
     circleRounds.forEach((round, roundIndex) => {
       const radius = 38 + roundIndex * 38;
       const count = round.length;
 
       round.forEach((cell, stitchIndex) => {
-        const angle =
-          (-Math.PI / 2) + (2 * Math.PI * stitchIndex / count);
-
+        const angle = (-Math.PI / 2) + (2 * Math.PI * stitchIndex / count);
         const x = center + Math.cos(angle) * radius;
         const y = center + Math.sin(angle) * radius;
 
         const button = document.createElement("button");
         button.type = "button";
         button.className = "circle-stitch";
-
         button.dataset.round = roundIndex;
         button.dataset.stitch = stitchIndex;
 
-        if (cell.stitch && STITCHES[cell.stitch]) {
-          button.textContent = STITCHES[cell.stitch].symbol;
-          button.style.color = cell.color || "#39342f";
-          button.title =
-            (roundIndex + 1) + "段目 " +
-            (stitchIndex + 1) + "目：" +
-            STITCHES[cell.stitch].name;
+        renderCellContent(button, cell);
 
-          if (isSpecial(cell.stitch)) {
-            button.classList.add("special");
-          }
-        } else {
-          button.textContent = "";
-          button.title =
-            (roundIndex + 1) + "段目 " +
-            (stitchIndex + 1) + "目";
+        if (cell.stitch && isSpecial(cell.stitch)) {
+          button.classList.add("special");
         }
+
+        button.title =
+          (roundIndex + 1) + "段目 " +
+          (stitchIndex + 1) + "目：" + cellTitle(cell);
 
         if (
           selectedCell &&
@@ -1108,7 +954,6 @@ footer {
         circleBoard.appendChild(button);
       });
 
-      // 段番号の表示
       const labelAngle = -Math.PI / 4;
       const labelRadius = radius + 20;
 
@@ -1118,7 +963,6 @@ footer {
 
       label.style.left =
         (center + Math.cos(labelAngle) * labelRadius) + "px";
-
       label.style.top =
         (center + Math.sin(labelAngle) * labelRadius) + "px";
 
@@ -1133,9 +977,7 @@ footer {
     circleRounds.forEach((round, index) => {
       const chip = document.createElement("span");
       chip.className = "round-chip";
-      chip.textContent =
-        (index + 1) + "段目：" + round.length + "目";
-
+      chip.textContent = (index + 1) + "段目：" + round.length + "目";
       list.appendChild(chip);
     });
   }
@@ -1158,15 +1000,7 @@ footer {
       stitchIndex
     };
 
-    if (eraserMode) {
-      circleRounds[roundIndex][stitchIndex] = createCell();
-    } else {
-      circleRounds[roundIndex][stitchIndex] = {
-        stitch: selectedStitch,
-        color: selectedColor
-      };
-    }
-
+    editCell(circleRounds[roundIndex][stitchIndex]);
     renderCircle();
   });
 
@@ -1177,9 +1011,7 @@ footer {
         return;
       }
 
-      const count = Number(
-        document.getElementById("roundCount").value
-      );
+      const count = Number(document.getElementById("roundCount").value);
 
       if (
         !Number.isInteger(count) ||
@@ -1193,20 +1025,16 @@ footer {
       circleRounds.push(createRound(count));
       selectedCell = null;
 
-      // 次の段の初期値は今回の目数の2倍
       document.getElementById("roundCount").value =
         Math.min(count * 2, MAX_ROUND_STITCHES);
 
       renderCircle();
-      showStatus(
-        circleRounds.length + "段目を追加しました。"
-      );
+      showStatus(circleRounds.length + "段目を追加しました。");
     });
 
   document.getElementById("removeRoundBtn")
     .addEventListener("click", () => {
       if (circleRounds.length === 0) return;
-
       if (!confirm("最外周の段を削除しますか？")) return;
 
       circleRounds.pop();
@@ -1246,22 +1074,35 @@ footer {
       if (selectedCell.mode === "rect") {
         cell = rows[selectedCell.row][selectedCell.col];
       } else {
-        cell =
-          circleRounds[selectedCell.round][selectedCell.stitchIndex];
+        cell = circleRounds[selectedCell.round][selectedCell.stitchIndex];
       }
 
-      if (!cell || !cell.stitch) {
+      if (!cell || (!cell.stitch && !cell.slip)) {
         showStatus("編み目が配置されていません。");
         return;
       }
 
-      cell.color = selectedColor;
+      // 引き抜き編みを選択中なら引き抜き編みの色を変更
+      if (selectedStitch === "slip") {
+        if (!cell.slip) {
+          showStatus("この位置には引き抜き編みがありません。");
+          return;
+        }
+        cell.slipColor = selectedColor;
+      } else {
+        if (!cell.stitch) {
+          showStatus("この位置には通常の編み目がありません。");
+          return;
+        }
+        cell.color = selectedColor;
+      }
+
       render();
       showStatus("編み目の色を変更しました。");
     });
 
   function isSpecial(type) {
-    return ["inc", "dec", "magic", "turn"].includes(type);
+    return ["inc", "dec", "turn"].includes(type);
   }
 
   /* 保存・読み込み */
@@ -1279,13 +1120,9 @@ footer {
 
   function getProjects() {
     try {
-      const data = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || "{}"
-      );
-
-      return data &&
-        typeof data === "object" &&
-        !Array.isArray(data) ? data : {};
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return data && typeof data === "object" && !Array.isArray(data)
+        ? data : {};
     } catch {
       return {};
     }
@@ -1296,14 +1133,20 @@ footer {
       typeof cell === "object" &&
       (
         cell.stitch === null ||
-        Object.prototype.hasOwnProperty.call(
-          STITCHES,
-          cell.stitch
-        )
+        Object.prototype.hasOwnProperty.call(STITCHES, cell.stitch)
       ) &&
       (
         cell.color === null ||
         /^#[0-9a-f]{6}$/i.test(cell.color)
+      ) &&
+      (
+        cell.slip === undefined ||
+        typeof cell.slip === "boolean"
+      ) &&
+      (
+        cell.slipColor === undefined ||
+        cell.slipColor === null ||
+        /^#[0-9a-f]{6}$/i.test(cell.slipColor)
       );
   }
 
@@ -1337,18 +1180,10 @@ footer {
       projects[project.name] = project;
 
       try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify(projects)
-        );
-
-        showStatus(
-          "「" + project.name + "」を保存しました。"
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+        showStatus("「" + project.name + "」を保存しました。");
       } catch {
-        showStatus(
-          "保存できませんでした。端末の空き容量を確認してください。"
-        );
+        showStatus("保存できませんでした。端末の空き容量を確認してください。");
       }
     });
 
@@ -1364,9 +1199,7 @@ footer {
 
       const choice = prompt(
         "開く作品の番号を入力してください。\n" +
-        names.map((name, i) =>
-          (i + 1) + ". " + name
-        ).join("\n")
+        names.map((name, i) => (i + 1) + ". " + name).join("\n")
       );
 
       if (choice === null) return;
@@ -1383,8 +1216,6 @@ footer {
       }
 
       const project = projects[names[index]];
-
-      // 旧バージョンの保存データにも対応
       const projectRows = project && project.rows;
       const projectCircleRounds =
         project && project.circleRounds !== undefined
@@ -1404,26 +1235,13 @@ footer {
         return;
       }
 
-      rows = projectRows.map(row =>
-        row.map(cell => ({
-          stitch: cell.stitch,
-          color: cell.color
-        }))
-      );
-
-      circleRounds = projectCircleRounds.map(round =>
-        round.map(cell => ({
-          stitch: cell.stitch,
-          color: cell.color
-        }))
-      );
+      rows = projectRows.map(row => row.map(normalizeCell));
+      circleRounds = projectCircleRounds.map(round => round.map(normalizeCell));
 
       projectName.value = project.name || "新しい作品";
       selectedCell = null;
 
-      setMode(
-        project.mode === "circle" ? "circle" : "rect"
-      );
+      setMode(project.mode === "circle" ? "circle" : "rect");
 
       showStatus("「" + project.name + "」を開きました。");
     });
@@ -1444,8 +1262,7 @@ footer {
 
       link.href = url;
       link.download =
-        project.name.replace(/[\\/:*?"<>|]/g, "_") +
-        ".json";
+        project.name.replace(/[\\/:*?"<>|]/g, "_") + ".json";
 
       document.body.appendChild(link);
       link.click();
@@ -1459,6 +1276,5 @@ footer {
   initialize();
 })();
 </script>
-
 </body>
 </html>
