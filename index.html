@@ -38,9 +38,9 @@ main { max-width: 1100px; margin: auto; padding: 18px; }
 h2 { font-size: 18px; margin: 0 0 14px; }
 h3 { font-size: 14px; margin: 0 0 10px; }
 
-input, button { font: inherit; }
+input, button, select { font: inherit; }
 
-input[type="text"], input[type="number"] {
+input[type="text"], input[type="number"], select {
   width: 100%;
   padding: 12px;
   border: 1px solid #ddd3c9;
@@ -120,6 +120,27 @@ button:disabled { opacity: .4; cursor: not-allowed; }
   padding-top: 9px;
   color: #91867c;
   font-size: 11px;
+}
+
+.stitch-type-setting {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  background: #f7f4f0;
+  border-radius: 9px;
+}
+.stitch-type-setting.visible { display: block; }
+.stitch-type-setting label {
+  display: block;
+  font-size: 12px;
+  color: #766b61;
+  margin-bottom: 6px;
+}
+.stitch-type-setting p {
+  margin: 7px 0 0;
+  font-size: 11px;
+  color: #91867c;
+  line-height: 1.6;
 }
 
 .color-row {
@@ -306,7 +327,6 @@ input[type="color"] {
   border-radius: 20px;
   font-size: 11px;
 }
-.round-chip.active { background: #a88f7b; color: white; }
 
 .status {
   margin-top: 12px;
@@ -326,7 +346,6 @@ input[type="color"] {
 }
 .legend span { padding: 7px; background: #f7f4f0; border-radius: 6px; }
 
-.hidden { display: none !important; }
 footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
 @media (max-width: 650px) {
@@ -355,7 +374,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       <button class="secondary" id="loadBtn">保存データを開く</button>
       <button class="secondary" id="exportBtn">データ出力</button>
     </div>
-
     <div class="status" id="saveStatus">新しい作品を作成しました。</div>
   </section>
 
@@ -402,6 +420,20 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
           <button class="stitch" data-stitch="turn">
             <span class="symbol">↟</span><small>立ち上がりの鎖</small>
           </button>
+        </div>
+
+        <div class="stitch-type-setting" id="stitchTypeSetting">
+          <label for="stitchBaseType">増し目・減らし目に使う編み方</label>
+          <select id="stitchBaseType">
+            <option value="sc">細編み</option>
+            <option value="hdc">中長編み</option>
+            <option value="dc">長編み</option>
+            <option value="tr">長々編み</option>
+            <option value="chain">鎖編み</option>
+          </select>
+          <p id="stitchTypeDescription">
+            選択した編み方で増し目を作ります。
+          </p>
         </div>
 
         <div class="color-row">
@@ -503,13 +535,13 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     </div>
     <p style="font-size:11px;color:#92867b;margin-top:12px">
       ※ 記号は現在、編集用の簡易表示です。
-      増し目・減らし目は1つの位置に配置する操作記号です。
+      増し目・減らし目は選択した編み方の情報を保持します。
       実際の編み目の接続関係や3D表示は今後の開発で対応します。
     </p>
   </section>
 </main>
 
-<footer> Crochet Studio </footer>
+<footer>Crochet Studio</footer>
 
 <script>
 (() => {
@@ -547,13 +579,16 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   const projectName = document.getElementById("projectName");
   const colorInput = document.getElementById("stitchColor");
   const status = document.getElementById("saveStatus");
+  const baseTypeSelect = document.getElementById("stitchBaseType");
+  const typeSetting = document.getElementById("stitchTypeSetting");
 
   function createCell() {
     return {
       stitch: null,
       color: null,
       slip: false,
-      slipColor: null
+      slipColor: null,
+      baseStitch: null
     };
   }
 
@@ -570,15 +605,24 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       stitch: cell.stitch || null,
       color: cell.color || null,
       slip: cell.slip === true,
-      slipColor: cell.slipColor || null
+      slipColor: cell.slipColor || null,
+      baseStitch: cell.baseStitch || null
     };
 
-    // 旧データの引き抜き編み単独配置にも対応
+    // 旧データの引き抜き編み単独配置に対応
     if (normalized.stitch === "slip") {
       normalized.stitch = null;
       normalized.slip = true;
       normalized.slipColor = normalized.color;
       normalized.color = null;
+    }
+
+    // 旧データの増し目・減らし目は細編みとして扱う
+    if (
+      (normalized.stitch === "inc" || normalized.stitch === "dec") &&
+      !normalized.baseStitch
+    ) {
+      normalized.baseStitch = "sc";
     }
 
     return normalized;
@@ -618,6 +662,17 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   document.getElementById("circleModeBtn")
     .addEventListener("click", () => setMode("circle"));
 
+  function updateTypeSetting() {
+    const visible = selectedStitch === "inc" || selectedStitch === "dec";
+    typeSetting.classList.toggle("visible", visible);
+
+    const action = selectedStitch === "inc" ? "増し目" : "減らし目";
+    document.getElementById("stitchTypeDescription").textContent =
+      visible
+        ? "選択した編み方で" + action + "を作ります。"
+        : "";
+  }
+
   function selectStitch(type) {
     if (!STITCHES[type]) return;
 
@@ -629,6 +684,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     });
 
     document.getElementById("eraseBtn").classList.remove("active");
+    updateTypeSetting();
   }
 
   document.getElementById("stitchToolbar")
@@ -649,6 +705,8 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
       document.querySelectorAll(".stitch")
         .forEach(button => button.classList.remove("active"));
+
+      typeSetting.classList.remove("visible");
     });
 
   function render() {
@@ -656,7 +714,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     renderCircle();
   }
 
-  // セル内に編み目と引き抜き編みを表示する
   function renderCellContent(button, cell) {
     button.innerHTML = "";
 
@@ -691,29 +748,35 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     const names = [];
 
     if (cell.stitch && STITCHES[cell.stitch]) {
-      names.push(STITCHES[cell.stitch].name);
+      let name = STITCHES[cell.stitch].name;
+
+      if (cell.stitch === "inc" || cell.stitch === "dec") {
+        const base = STITCHES[cell.baseStitch || "sc"];
+        name += "（" + base.name + "）";
+      }
+
+      names.push(name);
     }
+
     if (cell.slip) names.push("引き抜き編み");
 
     return names.length ? names.join(" ＋ ") : "空欄";
   }
 
-  // 編み目を配置・削除する共通処理
   function editCell(cell) {
     if (eraserMode) {
-      // 重ねた引き抜き編みを先に消す
       if (cell.slip) {
         cell.slip = false;
         cell.slipColor = null;
       } else {
         cell.stitch = null;
         cell.color = null;
+        cell.baseStitch = null;
       }
       return;
     }
 
     if (selectedStitch === "slip") {
-      // 引き抜き編みは独立して追加する
       if (!cell.slip) {
         cell.slip = true;
         cell.slipColor = selectedColor;
@@ -721,10 +784,14 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       return;
     }
 
-    // すでに引き抜き編みだけがある位置に
-    // 通常の編み目を置いた場合、引き抜き編みは残す
     cell.stitch = selectedStitch;
     cell.color = selectedColor;
+
+    if (selectedStitch === "inc" || selectedStitch === "dec") {
+      cell.baseStitch = baseTypeSelect.value;
+    } else {
+      cell.baseStitch = null;
+    }
   }
 
   /* 長方形モード */
@@ -795,14 +862,12 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
     selectedCell = { mode: "rect", row, col };
     editCell(rows[row][col]);
-
     render();
   });
 
   document.getElementById("addRowBtn")
     .addEventListener("click", () => {
       if (rows.length >= MAX_ROWS) return;
-
       rows.push(createRow());
       selectedCell = null;
       render();
@@ -878,11 +943,9 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       guide.style.height = (radius * 2) + "px";
       guide.style.left = center + "px";
       guide.style.top = center + "px";
-
       circleBoard.appendChild(guide);
     }
 
-    // 中心の「わ」
     const centerButton = document.createElement("button");
     centerButton.type = "button";
     centerButton.className = "circle-center";
@@ -902,11 +965,11 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     centerButton.addEventListener("click", () => {
       selectedCell = { mode: "circle", center: true };
 
-      if (eraserMode) {
-        showStatus("中心の「わ」は消去できません。");
-      } else {
-        showStatus("中心の「わ」は輪の作り目として固定されています。");
-      }
+      showStatus(
+        eraserMode
+          ? "中心の「わ」は消去できません。"
+          : "中心の「わ」は輪の作り目として固定されています。"
+      );
 
       renderCircle();
     });
@@ -950,7 +1013,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
         button.style.left = x + "px";
         button.style.top = y + "px";
-
         circleBoard.appendChild(button);
       });
 
@@ -1082,7 +1144,6 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
         return;
       }
 
-      // 引き抜き編みを選択中なら引き抜き編みの色を変更
       if (selectedStitch === "slip") {
         if (!cell.slip) {
           showStatus("この位置には引き抜き編みがありません。");
@@ -1147,6 +1208,11 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
         cell.slipColor === undefined ||
         cell.slipColor === null ||
         /^#[0-9a-f]{6}$/i.test(cell.slipColor)
+      ) &&
+      (
+        cell.baseStitch === undefined ||
+        cell.baseStitch === null ||
+        ["chain", "sc", "hdc", "dc", "tr"].includes(cell.baseStitch)
       );
   }
 
