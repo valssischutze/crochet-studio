@@ -1605,43 +1605,99 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     if (!model || !empty) return;
 
     model.innerHTML = "";
-    const rounds = circleRounds.length;
-    empty.style.display = rounds ? "none" : "grid";
+    const roundCount = circleRounds.length;
+    empty.style.display = roundCount ? "none" : "grid";
 
-    if (!rounds) {
+    if (!roundCount) {
       updatePreviewTransform();
       return;
     }
 
-    const outerCount = Math.max(...circleRounds.map(round => round.length));
-    const radius = Math.min(132, 58 + rounds * 4);
-    const bandHeight = 23;
-    const totalHeight = rounds * bandHeight;
-    const segmentWidth = Math.max(7, 2 * radius * Math.sin(Math.PI / outerCount) * 1.06);
+    // 記号から実際の編み目の高さを概算する。
+    const stitchHeights = {
+      chain: 7, slip: 6, turn: 7,
+      sc: 13, hdc: 18, dc: 24, tr: 29
+    };
 
-    model.style.width = (radius * 2 + 8) + "px";
+    function baseStitchOf(cell) {
+      const type = cell && cell.stitch;
+      if (!type) return "sc";
+      if (type === "inc" || type === "dec") {
+        return stitchHeights[cell.baseStitch] ? cell.baseStitch : "sc";
+      }
+      if (type.startsWith("fp_") || type.startsWith("bp_") || type.startsWith("cross_")) {
+        const base = type.split("_")[1];
+        return stitchHeights[base] ? base : "sc";
+      }
+      return stitchHeights[type] ? type : (cell.slip ? "slip" : "sc");
+    }
+
+    // 増し目は周長を増やし、減らし目は周長を減らす。
+    const roundData = circleRounds.map(round => {
+      let netCount = round.length;
+      let heightTotal = 0;
+
+      round.forEach(cell => {
+        if (cell.stitch === "inc") netCount += 1;
+        if (cell.stitch === "dec") netCount -= 1;
+        heightTotal += stitchHeights[baseStitchOf(cell)] || stitchHeights.sc;
+      });
+
+      return {
+        cells: round,
+        circumferenceCount: Math.max(3, netCount),
+        height: Math.max(7, heightTotal / Math.max(1, round.length))
+      };
+    });
+
+    // 一定目数なら筒状、増し目で広がり、減らし目で狭まる形にする。
+    const radii = roundData.map(data =>
+      Math.max(24, Math.min(132, data.circumferenceCount * 8.5))
+    );
+    const totalHeight = roundData.reduce((sum, data) => sum + data.height, 0);
+    const maxRadius = Math.max(...radii);
+
+    model.style.width = (maxRadius * 2 + 12) + "px";
     model.style.height = totalHeight + "px";
 
-    circleRounds.forEach((round, roundIndex) => {
-      round.forEach((cell, stitchIndex) => {
+    let yOffset = -totalHeight / 2;
+
+    roundData.forEach((data, roundIndex) => {
+      const radius = radii[roundIndex];
+      const bandHeight = data.height;
+      const count = data.cells.length;
+      const cellWidth = Math.max(6, 2 * radius * Math.sin(Math.PI / count) * 1.08);
+
+      data.cells.forEach((cell, stitchIndex) => {
         const segment = document.createElement("div");
-        const angle = (360 * stitchIndex / round.length);
+        const angle = 360 * stitchIndex / count;
+        const base = baseStitchOf(cell);
+        const stitchHeight = stitchHeights[base] || stitchHeights.sc;
+        const type = cell.stitch;
         const color = cell.color || (cell.slip && cell.slipColor) || "#b9a18c";
+
         segment.className = "preview-stitch";
-        segment.style.width = segmentWidth + "px";
-        segment.style.height = (bandHeight - 1) + "px";
-        segment.style.background = color;
+        segment.style.width =
+          (type === "inc" ? cellWidth * 1.45 : type === "dec" ? cellWidth * 0.78 : cellWidth) + "px";
+        segment.style.height = Math.max(6, stitchHeight - 1) + "px";
+        segment.style.background =
+          "linear-gradient(145deg, rgba(255,255,255,.22), transparent 42%), " + color;
+        segment.style.borderRadius =
+          type && type.startsWith("fp_") ? "5px 5px 2px 2px" :
+          type && type.startsWith("bp_") ? "2px 2px 5px 5px" : "3px";
         segment.style.transform =
           "rotateY(" + angle + "deg) translateZ(" + radius + "px) translateY(" +
-          ((roundIndex - (rounds - 1) / 2) * bandHeight) + "px)";
+          (yOffset + (bandHeight - stitchHeight) / 2) + "px)";
         model.appendChild(segment);
       });
+
+      yOffset += bandHeight;
     });
 
     const rim = document.createElement("div");
     rim.className = "preview-rim";
-    rim.style.width = (radius * 2 + 8) + "px";
-    rim.style.height = (radius * 2 + 8) + "px";
+    rim.style.width = (radii[radii.length - 1] * 2 + 8) + "px";
+    rim.style.height = (radii[radii.length - 1] * 2 + 8) + "px";
     rim.style.marginTop = (-totalHeight / 2) + "px";
     model.appendChild(rim);
 
