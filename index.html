@@ -1693,40 +1693,55 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
     roundData.forEach((data, roundIndex) => {
       const radius = radii[roundIndex];
+      const previousRadius = roundIndex > 0 ? radii[roundIndex - 1] : radius;
       const bandHeight = data.height;
       const count = data.cells.length;
-      const cellWidth = Math.max(6, 2 * radius * Math.sin(Math.PI / count) * 1.08);
 
       data.cells.forEach((cell, stitchIndex) => {
-        const segment = document.createElement("div");
         const angle = 360 * stitchIndex / count;
         const base = baseStitchOf(cell);
         const stitchHeight = stitchHeights[base] || stitchHeights.sc;
         const type = cell.stitch;
         const color = cell.color || (cell.slip && cell.slipColor) || "#b9a18c";
 
-        segment.className = "preview-stitch";
-        if (type && type.startsWith("fp_")) segment.classList.add("is-front-post");
-        if (type && type.startsWith("bp_")) segment.classList.add("is-back-post");
-        if (type && type.startsWith("cross_")) segment.classList.add("is-cross");
-
         const reliefOffset =
           type && type.startsWith("fp_") ? 4 :
           type && type.startsWith("bp_") ? -3 :
           type && type.startsWith("cross_") ? 2 : 0;
 
-        segment.style.width =
-          (type === "inc" ? cellWidth * 1.45 : type === "dec" ? cellWidth * 0.78 : cellWidth) + "px";
-        segment.style.height = Math.max(6, stitchHeight - 1) + "px";
-        segment.style.background =
-          "linear-gradient(145deg, rgba(255,255,255,.22), transparent 42%), " + color;
-        segment.style.borderRadius =
-          type && type.startsWith("fp_") ? "5px 5px 2px 2px" :
-          type && type.startsWith("bp_") ? "2px 2px 5px 5px" : "3px";
-        segment.style.transform =
-          "rotateY(" + angle + "deg) translateZ(" + (radius + reliefOffset) + "px) translateY(" +
-          (yOffset + (bandHeight - stitchHeight) / 2) + "px)";
-        model.appendChild(segment);
+        const widthFactor =
+          type === "inc" ? 1.45 :
+          type === "dec" ? 0.78 : 1;
+
+        // 段の上下を2層に分け、前段から現在の段へ半径をなめらかにつなぐ。
+        // これにより増し目・減らし目の境目が階段状になりにくい。
+        const sliceCount = 2;
+        const sliceHeight = Math.max(4, (stitchHeight - 1) / sliceCount);
+        const stitchTop = yOffset + (bandHeight - stitchHeight) / 2;
+
+        for (let slice = 0; slice < sliceCount; slice++) {
+          const progress = (slice + 0.5) / sliceCount;
+          const sliceRadius = previousRadius + (radius - previousRadius) * progress;
+          const cellWidth = Math.max(6, 2 * sliceRadius * Math.sin(Math.PI / count) * 1.08);
+          const segment = document.createElement("div");
+
+          segment.className = "preview-stitch";
+          if (type && type.startsWith("fp_")) segment.classList.add("is-front-post");
+          if (type && type.startsWith("bp_")) segment.classList.add("is-back-post");
+          if (type && type.startsWith("cross_")) segment.classList.add("is-cross");
+
+          segment.style.width = (cellWidth * widthFactor) + "px";
+          segment.style.height = sliceHeight + "px";
+          segment.style.background =
+            "linear-gradient(145deg, rgba(255,255,255,.22), transparent 42%), " + color;
+          segment.style.borderRadius =
+            type && type.startsWith("fp_") ? "5px 5px 2px 2px" :
+            type && type.startsWith("bp_") ? "2px 2px 5px 5px" : "3px";
+          segment.style.transform =
+            "rotateY(" + angle + "deg) translateZ(" + (sliceRadius + reliefOffset) + "px) translateY(" +
+            (stitchTop + slice * sliceHeight) + "px)";
+          model.appendChild(segment);
+        }
       });
 
       yOffset += bandHeight;
