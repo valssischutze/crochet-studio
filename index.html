@@ -665,6 +665,37 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
           <button class="stitch" data-stitch="turn">
             <span class="symbol">↟</span><small>立ち上がりの鎖</small>
           </button>
+
+          <div class="tool-divider">③ 引き上げ編み</div>
+          <button class="stitch" data-stitch="fp_sc">
+            <span class="symbol">×⌒</span><small>表・細編み</small>
+          </button>
+          <button class="stitch" data-stitch="fp_hdc">
+            <span class="symbol">T⌒</span><small>表・中長編み</small>
+          </button>
+          <button class="stitch" data-stitch="fp_dc">
+            <span class="symbol">†⌒</span><small>表・長編み</small>
+          </button>
+          <button class="stitch" data-stitch="bp_sc">
+            <span class="symbol">×⌣</span><small>裏・細編み</small>
+          </button>
+          <button class="stitch" data-stitch="bp_hdc">
+            <span class="symbol">T⌣</span><small>裏・中長編み</small>
+          </button>
+          <button class="stitch" data-stitch="bp_dc">
+            <span class="symbol">†⌣</span><small>裏・長編み</small>
+          </button>
+
+          <div class="tool-divider">④ 交差編み</div>
+          <button class="stitch" data-stitch="cross_sc">
+            <span class="symbol">×╳</span><small>交差・細編み</small>
+          </button>
+          <button class="stitch" data-stitch="cross_hdc">
+            <span class="symbol">T╳</span><small>交差・中長編み</small>
+          </button>
+          <button class="stitch" data-stitch="cross_dc">
+            <span class="symbol">†╳</span><small>交差・長編み</small>
+          </button>
         </div>
 
         <div class="stitch-type-setting" id="stitchTypeSetting">
@@ -800,11 +831,14 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       <span>×∧ 減らし目</span>
       <span>◎ わ（輪の作り目）</span>
       <span>↟ 立ち上がりの鎖</span>
+      <span>表引き上げ：細編み・中長編み・長編み</span>
+      <span>裏引き上げ：細編み・中長編み・長編み</span>
+      <span>交差編み：細編み・中長編み・長編み</span>
     </div>
     <p style="font-size:11px;color:#92867b;margin-top:12px">
       ※ 記号は現在、編集用の簡易表示です。
-      増し目・減らし目は選択した編み方の情報を保持します。
-      実際の編み目の接続関係や3D表示は今後の開発で対応します。
+      引き上げ編み・交差編みも種類ごとに保存されます。
+      実際の糸の通り方や交差の重なり、3D表示は今後の開発で対応します。
     </p>
   </section>
 </main>
@@ -831,7 +865,16 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     tr:    { symbol: "‡", name: "長々編み" },
     inc:   { symbol: "××", name: "増し目" },
     dec:   { symbol: "×∧", name: "減らし目" },
-    turn:  { symbol: "↟", name: "立ち上がりの鎖" }
+    turn:  { symbol: "↟", name: "立ち上がりの鎖" },
+    fp_sc: { symbol: "×⌒", name: "表引き上げ細編み" },
+    fp_hdc: { symbol: "T⌒", name: "表引き上げ中長編み" },
+    fp_dc: { symbol: "†⌒", name: "表引き上げ長編み" },
+    bp_sc: { symbol: "×⌣", name: "裏引き上げ細編み" },
+    bp_hdc: { symbol: "T⌣", name: "裏引き上げ中長編み" },
+    bp_dc: { symbol: "†⌣", name: "裏引き上げ長編み" },
+    cross_sc: { symbol: "×╳", name: "交差細編み" },
+    cross_hdc: { symbol: "T╳", name: "交差中長編み" },
+    cross_dc: { symbol: "†╳", name: "交差長編み" }
   };
 
   let columns = INITIAL_COLS;
