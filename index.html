@@ -453,6 +453,67 @@ input[type="color"] {
 
 footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
+/* 3Dプレビュー */
+.preview-panel { margin-top: 16px; border-top: 1px solid #eee7df; padding-top: 16px; }
+.preview-panel p { color: #8d8278; font-size: 12px; line-height: 1.7; }
+.preview-stage {
+  position: relative;
+  height: 360px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 42%, #fff 0%, #f4eee7 72%, #eee6dd 100%);
+  perspective: 900px;
+  touch-action: none;
+  user-select: none;
+}
+.preview-model {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateX(-12deg) rotateY(-25deg) scale(.72);
+  transform-origin: center;
+  will-change: transform;
+}
+.preview-stitch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(75, 60, 48, .22);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.38), 0 1px 2px rgba(50,35,25,.12);
+  backface-visibility: hidden;
+}
+.preview-rim {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 5px solid rgba(132, 108, 87, .72);
+  border-bottom-width: 3px;
+  border-radius: 50%;
+  background: rgba(250, 246, 240, .16);
+  transform: translate(-50%, -50%) rotateX(72deg);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.3);
+}
+.preview-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #91867c;
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+}
+.preview-controls { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.preview-controls button { min-width:42px; }
+.preview-controls span { flex:1; text-align:center; color:#766b61; font-size:12px; }
+.preview-note { margin:9px 0 0; font-size:11px !important; }
+@media (max-width:650px) {
+  .preview-stage { height: 330px; }
+  .preview-controls button { padding:9px 12px; }
+}
+
+
 /* スマートフォン向け調整 */
 @media (max-width: 650px) {
   main { padding: 12px; }
@@ -857,6 +918,22 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
             円周上の記号をタップして編み目を配置します。
             段ごとの目数は、編み図を作るときに指定できます。
           </div>
+
+          <section class="preview-panel" aria-label="3Dプレビュー">
+            <h3>③ 立体プレビュー</h3>
+            <p>円形編み図を、段ごとの高さと目数に応じた筒状の形に変換します。ドラッグして向きを変えられます。</p>
+            <div class="preview-stage" id="previewStage">
+              <div class="preview-model" id="previewModel"></div>
+              <div class="preview-empty" id="previewEmpty">円形編み図に段を追加すると、ここに立体が表示されます。</div>
+            </div>
+            <div class="preview-controls">
+              <button type="button" class="secondary" id="previewZoomOut" aria-label="3Dを縮小">−</button>
+              <span id="previewZoomLabel">表示倍率 100%</span>
+              <button type="button" class="secondary" id="previewZoomIn" aria-label="3Dを拡大">＋</button>
+              <button type="button" class="secondary" id="previewReset">回転リセット</button>
+            </div>
+            <p class="preview-note">※ 現在は形状の確認用です。糸の一本一本の経路や、交差編みの立体的な重なりまでは再現していません。</p>
+          </section>
         </div>
       </div>
     </div>
@@ -929,6 +1006,13 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   let selectedColor = "#a88f7b";
   let selectedCell = null;
   let eraserMode = false;
+
+  /* 3Dプレビューの視点 */
+  let previewRotateX = -12;
+  let previewRotateY = -25;
+  let previewZoom = 1;
+  const previewPointers = new Map();
+  let previewPinchStart = null;
 
   /* 編み図ごとの拡大率 */
   let rectZoom = 1;
@@ -1402,6 +1486,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       circleBoard.style.width = "0px";
       circleBoard.style.height = "0px";
       updateZoom("circle");
+      render3DPreview();
       return;
     }
 
@@ -1511,7 +1596,123 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     });
 
     updateZoom("circle");
+    render3DPreview();
   }
+
+  function render3DPreview() {
+    const model = document.getElementById("previewModel");
+    const empty = document.getElementById("previewEmpty");
+    if (!model || !empty) return;
+
+    model.innerHTML = "";
+    const rounds = circleRounds.length;
+    empty.style.display = rounds ? "none" : "grid";
+
+    if (!rounds) {
+      updatePreviewTransform();
+      return;
+    }
+
+    const outerCount = Math.max(...circleRounds.map(round => round.length));
+    const radius = Math.min(132, 58 + rounds * 4);
+    const bandHeight = 23;
+    const totalHeight = rounds * bandHeight;
+    const segmentWidth = Math.max(7, 2 * radius * Math.sin(Math.PI / outerCount) * 1.06);
+
+    model.style.width = (radius * 2 + 8) + "px";
+    model.style.height = totalHeight + "px";
+
+    circleRounds.forEach((round, roundIndex) => {
+      round.forEach((cell, stitchIndex) => {
+        const segment = document.createElement("div");
+        const angle = (360 * stitchIndex / round.length);
+        const color = cell.color || (cell.slip && cell.slipColor) || "#b9a18c";
+        segment.className = "preview-stitch";
+        segment.style.width = segmentWidth + "px";
+        segment.style.height = (bandHeight - 1) + "px";
+        segment.style.background = color;
+        segment.style.transform =
+          "rotateY(" + angle + "deg) translateZ(" + radius + "px) translateY(" +
+          ((roundIndex - (rounds - 1) / 2) * bandHeight) + "px)";
+        model.appendChild(segment);
+      });
+    });
+
+    const rim = document.createElement("div");
+    rim.className = "preview-rim";
+    rim.style.width = (radius * 2 + 8) + "px";
+    rim.style.height = (radius * 2 + 8) + "px";
+    rim.style.marginTop = (-totalHeight / 2) + "px";
+    model.appendChild(rim);
+
+    updatePreviewTransform();
+  }
+
+  function updatePreviewTransform() {
+    const model = document.getElementById("previewModel");
+    const label = document.getElementById("previewZoomLabel");
+    if (!model || !label) return;
+    model.style.transform =
+      "translate(-50%, -50%) rotateX(" + previewRotateX + "deg) rotateY(" +
+      previewRotateY + "deg) scale(" + (0.72 * previewZoom) + ")";
+    label.textContent = "表示倍率 " + Math.round(previewZoom * 100) + "%";
+  }
+
+  function resetPreviewView() {
+    previewRotateX = -12;
+    previewRotateY = -25;
+    previewZoom = 1;
+    updatePreviewTransform();
+  }
+
+  const previewStage = document.getElementById("previewStage");
+  previewStage.addEventListener("pointerdown", event => {
+    previewStage.setPointerCapture(event.pointerId);
+    previewPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (previewPointers.size === 2) {
+      const points = Array.from(previewPointers.values());
+      previewPinchStart = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+    }
+  });
+
+  previewStage.addEventListener("pointermove", event => {
+    if (!previewPointers.has(event.pointerId)) return;
+    const previous = previewPointers.get(event.pointerId);
+    previewPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (previewPointers.size >= 2) {
+      const points = Array.from(previewPointers.values());
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      if (previewPinchStart && distance > 0) {
+        previewZoom = Math.max(0.55, Math.min(1.8, previewZoom * distance / previewPinchStart));
+        previewPinchStart = distance;
+        updatePreviewTransform();
+      }
+      return;
+    }
+
+    previewRotateY += (event.clientX - previous.x) * 0.7;
+    previewRotateX = Math.max(-65, Math.min(35, previewRotateX - (event.clientY - previous.y) * 0.55));
+    updatePreviewTransform();
+  });
+
+  function endPreviewPointer(event) {
+    previewPointers.delete(event.pointerId);
+    previewPinchStart = null;
+  }
+  previewStage.addEventListener("pointerup", endPreviewPointer);
+  previewStage.addEventListener("pointercancel", endPreviewPointer);
+  previewStage.addEventListener("lostpointercapture", endPreviewPointer);
+
+  document.getElementById("previewZoomIn").addEventListener("click", () => {
+    previewZoom = Math.min(1.8, previewZoom + 0.1);
+    updatePreviewTransform();
+  });
+  document.getElementById("previewZoomOut").addEventListener("click", () => {
+    previewZoom = Math.max(0.55, previewZoom - 0.1);
+    updatePreviewTransform();
+  });
+  document.getElementById("previewReset").addEventListener("click", resetPreviewView);
 
   function renderRoundList() {
     const list = document.getElementById("roundList");
