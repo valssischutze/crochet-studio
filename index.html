@@ -96,6 +96,44 @@ button:disabled { opacity: .4; cursor: not-allowed; }
   margin-right: auto;
 }
 
+.stitch-fold {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  border: 1px solid #e8dfd5;
+  border-radius: 10px;
+  background: #faf8f5;
+  overflow: hidden;
+}
+.stitch-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  color: #574b40;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.stitch-fold summary::-webkit-details-marker { display: none; }
+.stitch-fold summary::after {
+  content: "＋";
+  color: #a88f7b;
+  font-size: 16px;
+  flex: 0 0 auto;
+}
+.stitch-fold[open] summary::after { content: "−"; }
+.current-stitch {
+  color: #91867c;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: right;
+}
+.stitch-fold[open] .toolbar {
+  padding: 0 8px 10px;
+}
 .stitch {
   width: 100%;
   min-width: 0;
@@ -634,7 +672,12 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       <div>
         <h3>① 編み目・記号を選択</h3>
 
-        <div class="toolbar" id="stitchToolbar">
+        <details class="stitch-fold">
+          <summary>
+            <span>編み記号を選ぶ</span>
+            <span class="current-stitch" id="currentStitchLabel">現在：鎖編み</span>
+          </summary>
+          <div class="toolbar" id="stitchToolbar">
           <button class="stitch active" data-stitch="chain">
             <span class="symbol">○</span><small>鎖編み</small>
           </button>
@@ -696,7 +739,8 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
           <button class="stitch" data-stitch="cross_dc">
             <span class="symbol">†╳</span><small>交差・長編み</small>
           </button>
-        </div>
+          </div>
+        </details>
 
         <div class="stitch-type-setting" id="stitchTypeSetting">
           <label for="stitchBaseType">増し目・減らし目に使う編み方</label>
@@ -995,6 +1039,8 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
     selectedStitch = type;
     eraserMode = false;
+    document.getElementById("currentStitchLabel").textContent =
+      "現在：" + STITCHES[type].name;
 
     document.querySelectorAll(".stitch").forEach(button => {
       button.classList.toggle("active", button.dataset.stitch === type);
@@ -1019,6 +1065,8 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     .addEventListener("click", () => {
       eraserMode = !eraserMode;
       document.getElementById("eraseBtn").classList.toggle("active", eraserMode);
+      document.getElementById("currentStitchLabel").textContent =
+        eraserMode ? "現在：消しゴム" : "現在：" + STITCHES[selectedStitch].name;
 
       document.querySelectorAll(".stitch")
         .forEach(button => button.classList.remove("active"));
