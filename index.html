@@ -274,6 +274,10 @@ input[type="color"] {
   position: relative;
 }
 .cell.selected { outline: 2px solid #a88f7b; outline-offset: -2px; }
+.cell.increase-copy { border-left-color: transparent; }
+.cell[style*="span 2"] { border-radius: 3px; }
+.circle-stitch.increase-copy { border-left-color: transparent; }
+.circle-stitch.merged-stitch { width: 48px; }
 .cell.empty { background: #faf9f7; }
 .cell.special { background: #f8f2eb; font-size: 16px; }
 
@@ -1371,8 +1375,26 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   function renderRectangle() {
     chart.innerHTML = "";
     chart.style.width = "max-content";
+
+    const visualRows = rows.map(row => {
+      const items = [];
+      row.forEach((cell, col) => {
+        if (cell.stitch === "inc") {
+          items.push({ cell, col, part: 0, span: 1 });
+          items.push({ cell, col, part: 1, span: 1 });
+        } else if (cell.stitch === "dec") {
+          items.push({ cell, col, part: 0, span: 2 });
+        } else {
+          items.push({ cell, col, part: 0, span: 1 });
+        }
+      });
+      return items;
+    });
+    const visualColumns = Math.max(columns, ...visualRows.map(items =>
+      items.reduce((sum, item) => sum + item.span, 0)
+    ));
     chart.style.gridTemplateColumns =
-      "35px repeat(" + columns + ", 35px)";
+      "35px repeat(" + visualColumns + ", 35px)";
 
     let total = 0;
 
@@ -1391,38 +1413,44 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       number.textContent = r + 1;
       chart.appendChild(number);
 
-      for (let c = 0; c < columns; c++) {
-        const cell = rows[r][c];
+      let visualColumn = 0;
+      visualRows[r].forEach(item => {
+        const { cell, col, part, span } = item;
         const button = document.createElement("button");
 
         button.type = "button";
         button.className = "cell";
         button.dataset.row = r;
-        button.dataset.col = c;
+        button.dataset.col = col;
+        button.dataset.part = part;
+        button.style.gridColumn = "span " + span;
 
         renderCellContent(button, cell);
 
         if (cell.stitch && isSpecial(cell.stitch)) {
           button.classList.add("special");
         }
-
         if (!cell.stitch && !cell.slip) {
           button.classList.add("empty");
         }
+        if (part === 1) button.classList.add("increase-copy");
 
-        button.title = cellTitle(cell);
+        button.title = cellTitle(cell) +
+          (part === 1 ? "（増し目の2つ目の表示）" :
+          span === 2 ? "（減らし目：2目をまとめて表示）" : "");
 
         if (
           selectedCell &&
           selectedCell.mode === "rect" &&
           selectedCell.row === r &&
-          selectedCell.col === c
+          selectedCell.col === col
         ) {
           button.classList.add("selected");
         }
 
         chart.appendChild(button);
-      }
+        visualColumn += span;
+      });
     }
 
     document.getElementById("removeRowBtn").disabled = rows.length <= 1;
@@ -1571,10 +1599,24 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
     circleRounds.forEach((round, roundIndex) => {
       const radius = 38 + roundIndex * 38;
-      const count = round.length;
-
+      const visualItems = [];
       round.forEach((cell, stitchIndex) => {
-        const angle = (-Math.PI / 2) + (2 * Math.PI * stitchIndex / count);
+        if (cell.stitch === "inc") {
+          visualItems.push({ cell, stitchIndex, part: 0, span: 1 });
+          visualItems.push({ cell, stitchIndex, part: 1, span: 1 });
+        } else if (cell.stitch === "dec") {
+          visualItems.push({ cell, stitchIndex, part: 0, span: 2 });
+        } else {
+          visualItems.push({ cell, stitchIndex, part: 0, span: 1 });
+        }
+      });
+      const visualUnits = visualItems.reduce((sum, item) => sum + item.span, 0);
+      let visualCursor = 0;
+
+      visualItems.forEach(item => {
+        const { cell, stitchIndex, part, span } = item;
+        const slotCenter = visualCursor + span / 2;
+        const angle = (-Math.PI / 2) + (2 * Math.PI * slotCenter / visualUnits);
         const x = center + Math.cos(angle) * radius;
         const y = center + Math.sin(angle) * radius;
 
@@ -1583,6 +1625,9 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
         button.className = "circle-stitch";
         button.dataset.round = roundIndex;
         button.dataset.stitch = stitchIndex;
+        button.dataset.part = part;
+        if (span > 1) button.classList.add("merged-stitch");
+        if (part === 1) button.classList.add("increase-copy");
 
         renderCellContent(button, cell);
 
@@ -1592,7 +1637,9 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
         button.title =
           (roundIndex + 1) + "段目 " +
-          (stitchIndex + 1) + "目：" + cellTitle(cell);
+          (stitchIndex + 1) + "目：" + cellTitle(cell) +
+          (part === 1 ? "（増し目の2つ目の表示）" :
+          span === 2 ? "（減らし目：2目をまとめて表示）" : "");
 
         if (
           selectedCell &&
@@ -1606,7 +1653,13 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
         button.style.left = x + "px";
         button.style.top = y + "px";
+        if (span > 1) {
+          button.style.width = "48px";
+          button.style.height = "32px";
+          button.style.borderRadius = "16px";
+        }
         circleBoard.appendChild(button);
+        visualCursor += span;
       });
 
       const labelAngle = -Math.PI / 4;
