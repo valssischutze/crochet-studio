@@ -758,6 +758,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 .yarn-blend{background:repeating-linear-gradient(30deg,#b9b5a7 0 6px,#d8d2c3 6px 12px,#9f9b8e 12px 17px)}
 @media(max-width:520px){.page-tab{font-size:11px;padding:10px 3px}.yarn-grid{grid-template-columns:1fr 1fr}.yarn-card{padding:9px}.yarn-swatch{height:55px}}
 
+.yarn-card a{display:inline-block;color:#80664f;font-size:12px;text-decoration:underline;text-underline-offset:2px;margin-top:3px}.yarn-filters label:nth-child(4){grid-column:1/-1}
 </style>
 </head>
 
@@ -1045,29 +1046,47 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
         <label>キーワード<input type="text" id="yarnSearch" placeholder="例：ふわふわ、バッグ、夏"></label>
         <label>素材<select id="yarnMaterial"><option value="">すべて</option><option value="ウール">ウール</option><option value="コットン">コットン</option><option value="アクリル">アクリル</option><option value="モヘア">モヘア</option><option value="混紡">混紡</option></select></label>
         <label>質感<select id="yarnTexture"><option value="">すべて</option><option value="さらさら">さらさら</option><option value="ふんわり">ふんわり</option><option value="もこもこ">もこもこ</option><option value="凹凸">凹凸</option><option value="なめらか">なめらか</option></select></label>
+        <label>かぎ針<select id="yarnNeedle"><option value="">指定なし</option><option value="5">5/0号前後</option><option value="7">7/0号前後</option><option value="8">8/0号前後</option></select></label>
       </div>
       <p class="yarn-result-count" id="yarnResultCount" aria-live="polite"></p>
       <div class="yarn-grid" id="yarnGrid">
-        <article class="yarn-card" data-material="コットン" data-texture="さらさら なめらか" data-search="コットン 綿 さらさら なめらか 春 夏 バッグ ポーチ 小物 吸湿性">
-          <div class="yarn-swatch yarn-cotton"></div><h3>コットン系</h3><p class="yarn-tags">素材：綿　質感：さらさら・なめらか</p><p>肌あたりがよく、編み地が比較的しっかり。バッグやポーチ、春夏の小物に向いています。</p><p class="yarn-tip">模様：細かな編み目や透かし模様にも。</p>
+        <article class="yarn-card" data-material="ウール" data-texture="ふんわり もこもこ" data-needle="7" data-search="DARUMA ダルマ GENMOU 原毛に近いメリノウール メリノ 羊毛 ふわふわ 軽い やわらかい 7/0 7.5/0 帽子 マフラー">
+          <div class="yarn-swatch yarn-wool"></div><h3>DARUMA GENMOU（原毛に近いメリノウール）</h3>
+          <p class="yarn-tags">ウール100%・30g／約91m</p>
+          <p>原毛に近い風合いを活かした、柔らかく軽いメリノウール。ふんわりした仕上がりを楽しみたい小物やウェアに。</p>
+          <p class="yarn-tip">かぎ針：7/0〜7.5/0号目安。毛足と柔らかさがあるため、編み目を確認しながら編むのがおすすめ。</p>
+          <p><a href="https://item.rakuten.co.jp/hcs-ichikawa/daruma-genmou/" target="_blank" rel="noopener">商品仕様・販売ページ</a></p>
         </article>
-        <article class="yarn-card" data-material="ウール" data-texture="ふんわり なめらか" data-search="ウール 羊毛 ふんわり なめらか 保温 冬 セーター 帽子 マフラー">
-          <div class="yarn-swatch yarn-wool"></div><h3>ウール系</h3><p class="yarn-tags">素材：羊毛　質感：ふんわり</p><p>保温性があり、秋冬の小物やウェアに向いています。弾力があるため、編み目に厚みが出やすい素材です。</p><p class="yarn-tip">模様：凹凸のある編み地とも相性良好。</p>
+        <article class="yarn-card" data-material="アクリル" data-texture="ふんわり なめらか" data-needle="7" data-search="ハマナカ ボニー BONNY アクリル 抗菌 防臭 たわし あみぐるみ 7.5/0 極太">
+          <div class="yarn-swatch yarn-acrylic"></div><h3>ハマナカ ボニー</h3>
+          <p class="yarn-tags">アクリル100%・50g／約60m・60色</p>
+          <p>ソフトでふっくらした定番のアクリル糸。抗菌・防臭加工。たわし、あみぐるみ、ルームシューズなどに。</p>
+          <p class="yarn-tip">かぎ針：ボニー針7.5/0号。太めで、編み地にボリュームが出やすいタイプ。</p>
+          <p><a href="https://hamanaka.jp/wp-content/uploads/2026/08/2026AW_hamanaka2.pdf#page=3" target="_blank" rel="noopener">メーカー商品仕様（PDF）</a></p>
         </article>
-        <article class="yarn-card" data-material="アクリル" data-texture="ふんわり なめらか" data-search="アクリル ふんわり なめらか 軽い 発色 小物 バッグ 練習">
-          <div class="yarn-swatch yarn-acrylic"></div><h3>アクリル系</h3><p class="yarn-tags">素材：アクリル　質感：ふんわり・なめらか</p><p>色の選択肢が豊富で、軽い作品や練習用にも使いやすい素材。商品ごとに手触りや毛玉のできやすさは異なります。</p><p class="yarn-tip">模様：色や編み目を楽しむ小物に。</p>
+        <article class="yarn-card" data-material="混紡" data-texture="ふんわり なめらか" data-needle="8" data-search="ハマナカ ソノモノ アルパカウール ウール アルパカ ふんわり ぬめり 8/0">
+          <div class="yarn-swatch yarn-blend"></div><h3>ハマナカ ソノモノ アルパカウール</h3>
+          <p class="yarn-tags">ウール60%・アルパカ40%・40g／約60m</p>
+          <p>アルパカの風合いと、ぬめり感のある柔らかな肌触りが特徴。秋冬の小物やウェア向き。</p>
+          <p class="yarn-tip">かぎ針：8/0号。標準ゲージはかぎ針14目・7段。</p>
+          <p><a href="https://hamanaka.jp/wp-content/uploads/2026/08/2026AW_hamanaka1.pdf#page=5" target="_blank" rel="noopener">メーカー商品仕様（PDF）</a></p>
         </article>
-        <article class="yarn-card" data-material="モヘア" data-texture="もこもこ ふんわり" data-search="モヘア ふわふわ もこもこ 起毛 透け感 軽い ショール ポーチ">
-          <div class="yarn-swatch yarn-mohair"></div><h3>モヘア系</h3><p class="yarn-tags">素材：モヘア混など　質感：ふわふわ・起毛</p><p>毛足があり、軽く柔らかな雰囲気に仕上がります。編み目が見えにくくなるため、複雑な模様よりシンプルな編み方向き。</p><p class="yarn-tip">模様：長編みなど形が分かりやすい編み方に。</p>
+        <article class="yarn-card" data-material="混紡" data-texture="もこもこ ふんわり" data-needle="7" data-search="ハマナカ ボニー ループ アクリル ナイロン ループ もこもこ 7.5/0">
+          <div class="yarn-swatch yarn-mohair"></div><h3>ハマナカ ボニー ループ</h3>
+          <p class="yarn-tags">アクリル98%・ナイロン2%・30g／約36m</p>
+          <p>ループ状の糸で、表面に立体感が出るタイプ。ふっくらした小物やアクセント使いに。</p>
+          <p class="yarn-tip">かぎ針：ボニー針7.5/0号。ループの形状上、細かな編み目は見えにくいことがあります。</p>
+          <p><a href="https://hamanaka.jp/wp-content/uploads/2025/10/25AWshugeikit.pdf#page=2" target="_blank" rel="noopener">メーカー商品仕様（PDF）</a></p>
         </article>
-        <article class="yarn-card" data-material="混紡" data-texture="凹凸 なめらか" data-search="ツイード 混紡 ネップ 凹凸 表情 バッグ 帽子 模様">
-          <div class="yarn-swatch yarn-tweed"></div><h3>ツイード・ネップ系</h3><p class="yarn-tags">素材：ウール等の混紡　質感：粒感・凹凸</p><p>色の粒や繊維の表情が出る糸。シンプルな編み地でも雰囲気が出ますが、細かな記号は見えにくい場合があります。</p><p class="yarn-tip">模様：引き上げ編みなどは、糸の太さと色むらに注意。</p>
+        <article class="yarn-card" data-material="ウール" data-texture="ふんわり なめらか" data-needle="" data-search="ハマナカ メンズクラブ マスター ウール アクリル 極太 50g 75m">
+          <div class="yarn-swatch yarn-tweed"></div><h3>ハマナカ メンズクラブ マスター</h3>
+          <p class="yarn-tags">ウール60%・アクリル40%・50g／約75m</p>
+          <p>防縮加工ウールを使用したメンズ向け極太糸。セーターから小物まで幅広く使えるタイプ。</p>
+          <p class="yarn-tip">メーカー掲載の適性針は棒針10〜12号。かぎ針の号数は商品ラベル・メーカー情報で確認してください。</p>
+          <p><a href="https://hamanaka.jp/wp-content/uploads/2026/08/2026AW_hamanaka2.pdf#page=1" target="_blank" rel="noopener">メーカー商品仕様（PDF）</a></p>
         </article>
-        <article class="yarn-card" data-material="混紡" data-texture="さらさら ふんわり" data-search="混紡 ポリエステル ナイロン 綿 ウール 風合い 耐久性">
-          <div class="yarn-swatch yarn-blend"></div><h3>混紡糸</h3><p class="yarn-tags">素材：複数繊維の組み合わせ</p><p>それぞれの繊維の特徴を組み合わせた糸。配合によって軽さ、丈夫さ、手触り、伸縮性が変わります。</p><p class="yarn-tip">模様：素材構成とゲージを見て選ぶのがおすすめ。</p>
-        </article>
-      </div>
-      <div class="status">※ ここは素材・タイプ別の基本図鑑です。特定商品の仕様や推奨針は、商品ラベルで確認してください。</div>
+      </div>div>
+      <div class="status">※ 実在商品の登録サンプルです。価格・在庫は変動するため掲載していません。仕様はメーカー資料を優先し、販売状況や色展開はリンク先で確認してください。</div>
     </section>
   </section>
 
@@ -2322,17 +2341,19 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     const query = document.getElementById("yarnSearch").value.trim().toLowerCase();
     const material = document.getElementById("yarnMaterial").value;
     const texture = document.getElementById("yarnTexture").value;
+    const needle = document.getElementById("yarnNeedle").value;
     let visible = 0;
     document.querySelectorAll(".yarn-card").forEach(card => {
       const matches = (!query || (card.dataset.search + " " + card.textContent).toLowerCase().includes(query)) &&
         (!material || card.dataset.material === material) &&
-        (!texture || card.dataset.texture.split(" ").includes(texture));
+        (!texture || card.dataset.texture.split(" ").includes(texture)) &&
+        (!needle || card.dataset.needle === needle);
       card.hidden = !matches;
       if (matches) visible++;
     });
     document.getElementById("yarnResultCount").textContent = visible + "種類を表示中";
   }
-  ["yarnSearch","yarnMaterial","yarnTexture"].forEach(id => {
+  ["yarnSearch","yarnMaterial","yarnTexture","yarnNeedle"].forEach(id => {
     document.getElementById(id).addEventListener(id === "yarnSearch" ? "input" : "change", filterYarns);
   });
   filterYarns();
