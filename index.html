@@ -1246,6 +1246,24 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   document.getElementById("patternImage").addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(!file)return;const img=document.getElementById("patternPreview");const reader=new FileReader();reader.onload=()=>{const source=new Image();source.onload=()=>{const scale=Math.min(1,1200/Math.max(source.width,source.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);currentPatternImageData=canvas.toDataURL("image/jpeg",0.72);img.src=currentPatternImageData;img.style.display="block";};source.src=reader.result;};reader.readAsDataURL(file);});
   renderPatternEntries();
 
+  document.getElementById("saveImportedWork").addEventListener("click", () => {
+    const name = document.getElementById("importProjectName").value.trim();
+    const statusEl = document.getElementById("importSaveStatus");
+    if (!name) { statusEl.textContent = "作品名を入力してください。"; document.getElementById("importProjectName").focus(); return; }
+    projectName.value = name;
+    const project = getProject();
+    const projects = getProjects();
+    projects[name] = project;
+    activeProjectName = name;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      renderWorkList();
+      statusEl.textContent = "「" + name + "」を保存しました。段数カウンターから続きの作品を開けます。";
+    } catch (_) {
+      statusEl.textContent = "保存できませんでした。画像サイズを小さくするか、端末の空き容量を確認してください。";
+    }
+  });
+
   function showStatus(message) {
     status.textContent = message;
   }
@@ -2158,6 +2176,8 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
       circleRounds: circleRounds,
       patternEntries: patternEntries,
       patternImageData: currentPatternImageData,
+      yarn: { maker: document.getElementById("workYarnMaker").value.trim(), name: document.getElementById("workYarnName").value.trim(), weight: document.getElementById("workYarnWeight").value.trim(), color: document.getElementById("workYarnColor").value.trim(), hookSize: document.getElementById("workHookSize").value.trim() },
+      patternExpected: document.getElementById("patternExpected").value,
       rowCounter: { value: rowCounter.value, target: rowCounter.target },
       updatedAt: new Date().toISOString()
     };
@@ -2301,6 +2321,15 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
 
       projectName.value = project.name || "新しい作品";
       activeProjectName = project.name || projectName.value;
+      const yarn = project.yarn || {};
+      document.getElementById("importProjectName").value = project.name || "";
+      document.getElementById("workYarnMaker").value = yarn.maker || "";
+      document.getElementById("workYarnName").value = yarn.name || "";
+      document.getElementById("workYarnWeight").value = yarn.weight || "";
+      document.getElementById("workYarnColor").value = yarn.color || "";
+      document.getElementById("workHookSize").value = yarn.hookSize || "";
+      document.getElementById("patternExpected").value = project.patternExpected || "";
+      updatePatternCheck();
       currentPatternImageData = project.patternImageData || "";
       const preview = document.getElementById("patternPreview");
       if (currentPatternImageData) { preview.src = currentPatternImageData; preview.style.display = "block"; }
@@ -2410,7 +2439,17 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
     const dataRows=project&&project.rows;const cols=Number.isInteger(project&&project.columns)?project.columns:(dataRows&&dataRows[0]?dataRows[0].length:INITIAL_COLS);const rounds=project&&Array.isArray(project.circleRounds)?project.circleRounds:[];
     if(!project||!validRows(dataRows,cols)||!validCircleRounds(rounds)){alert("作品データの形式が正しくありません。");return;}
     columns=cols;rows=dataRows.map(row=>row.map(normalizeCell));circleRounds=rounds.map(round=>round.map(normalizeCell));patternEntries=Array.isArray(project.patternEntries)?project.patternEntries:[];renderPatternEntries();
-    projectName.value=project.name||"新しい作品";activeProjectName=project.name||"";currentPatternImageData=project.patternImageData||"";const preview=document.getElementById("patternPreview");
+    projectName.value=project.name||"新しい作品";activeProjectName=project.name||"";
+      const yarn = project.yarn || {};
+      document.getElementById("importProjectName").value = project.name || "";
+      document.getElementById("workYarnMaker").value = yarn.maker || "";
+      document.getElementById("workYarnName").value = yarn.name || "";
+      document.getElementById("workYarnWeight").value = yarn.weight || "";
+      document.getElementById("workYarnColor").value = yarn.color || "";
+      document.getElementById("workHookSize").value = yarn.hookSize || "";
+      document.getElementById("patternExpected").value = project.patternExpected || "";
+      updatePatternCheck();
+     currentPatternImageData=project.patternImageData||"";const preview=document.getElementById("patternPreview");
     if(currentPatternImageData){preview.src=currentPatternImageData;preview.style.display="block";}else{preview.removeAttribute("src");preview.style.display="none";}
     rowCounter=project.rowCounter?{value:Math.max(0,Number(project.rowCounter.value)||0),target:project.rowCounter.target==null?"":String(project.rowCounter.target)}:{value:0,target:""};renderRowCounter();selectedCell=null;setMode(project.mode==="circle"?"circle":"rect");showStatus("「"+project.name+"」を開きました。");
     document.querySelectorAll(".page-panel").forEach(panel=>panel.hidden=panel.id!=="editorPage");window.scrollTo({top:0,behavior:"smooth"});
