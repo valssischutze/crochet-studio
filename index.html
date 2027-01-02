@@ -2245,6 +2245,7 @@ footer { text-align: center; color: #a49a90; font-size: 11px; padding: 25px; }
   document.getElementById("saveBtn")
     .addEventListener("click", () => {
       const project = getProject();
+      document.getElementById("importProjectName").value = project.name;
       const projects = getProjects();
 
       projects[project.name] = project;
